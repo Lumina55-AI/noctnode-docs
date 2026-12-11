@@ -1,0 +1,62 @@
+---
+title: "Choose a compute configuration"
+description: "Compare CPU plans and GPU models, and check regions, images, rates, and storage."
+---
+
+Open **Create instance** to see the regions, models, GPU counts, and current capacity available to your account. Availability varies by region.
+
+<Tabs>
+  <Tab title="CPU instances">
+    A CPU plan has a fixed number of cores, memory size, and hourly instance rate. Choose a plan and then a region with available capacity. The configuration summary shows the image and disk sizes.
+  </Tab>
+  <Tab title="GPU instances">
+    Choose a GPU model, region, and card count. The console calculates total VRAM, CPU, memory, and price from the count. A single node must have enough capacity for all GPUs in the instance.
+  </Tab>
+</Tabs>
+
+## Images and disks
+
+Instances use the image configured in the catalog. Check the image name and version before creating an instance, and confirm the runtime libraries your workload needs. You can install additional dependencies after launch.
+
+| Resource | What to check |
+| --- | --- |
+| System disk | The creation page shows the disk space for the operating system and dependencies. Its size stays fixed as GPU count increases. |
+| Data disk | Instance data lives in `/home/work`. Check the base capacity in the configuration summary. |
+| Extra data-disk capacity | Where expansion is enabled and capacity is available, choose extra GPU instance storage in 10 GiB increments at creation. The limit depends on the model, region, and card count. Extra capacity is included in the instance's hourly rate. |
+
+<Warning>
+The data disk belongs to the instance. Back up your code, datasets, and outputs elsewhere before destroying it.
+</Warning>
+
+## Rates and capacity
+
+CPU pricing is per instance. Base GPU pricing is the hourly rate per card multiplied by the card count. Any extra storage is added to that total. Confirm the displayed rate and capacity before submitting. If a configuration is sold out, choose another region or model with capacity. [Billing rules](/en/guide/billing)
+
+## Example: choose GPUs and add data disk space
+
+Suppose your workload needs two GPUs of the same model and about 95 GiB for data and model outputs. The prices and capacities below illustrate the calculation. Check the creation page for your actual configuration.
+
+<Steps>
+  <Step title="Check that a single node can fit both cards">
+    In **Create instance**, pick the GPU model and region, then select two cards. Availability is based on what a single node can allocate. Two free cards on separate nodes cannot satisfy this two-card request.
+  </Step>
+  <Step title="Review the image and data disk">
+    Suppose the configuration includes an 80 GiB data disk. Add **30 GiB** for **110 GiB** total at `/home/work`. Check that the image has the runtime you need and that the system disk has room for dependencies.
+  </Step>
+  <Step title="Check the total rate before submitting">
+    At 0.80 USD per card-hour and 0.002 USD per extra GiB-hour, the hourly total is `2 × 0.80 + 30 × 0.002 = 1.66 USD`. Your wallet needs at least 1.66 USD at creation.
+  </Step>
+</Steps>
+
+For a standard Python script or CPU preprocessing job, start with a **CPU plan**. Use its fixed instance-hour rate, then check the memory, image, and availability in the region you want.
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why can I choose more cards for the same model in another region?">
+    Regions have different node sizes and free capacity. A node needs enough CPU, memory, and disk space in addition to free GPUs. The service checks capacity again when you submit.
+  </Accordion>
+  <Accordion title="Why don't I see an extra data disk option?">
+    Extra space appears when expansion is enabled and the selected GPU configuration has enough capacity. Try a different region or card count and check again. The creation page cannot expand the data disk of an existing instance.
+  </Accordion>
+</AccordionGroup>

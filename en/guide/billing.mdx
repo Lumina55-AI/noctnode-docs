@@ -1,0 +1,72 @@
+---
+title: "Wallet, payments, and billing"
+description: "Fund your USD wallet, review orders and transactions, and understand instance charges."
+---
+
+## Add funds
+
+Open **Wallet & billing**, choose an amount, and click **Pay**. The console lists only the payment methods currently available to you.
+
+| Method | How to pay |
+| --- | --- |
+| Stripe | Enter a bank card in the payment form or choose a saved card when available. Add or remove saved cards from your wallet page. |
+| WeChat Pay | Confirm the CNY total and scan the QR code with WeChat. |
+| Alipay | Confirm the CNY total and follow the link to the Alipay checkout. |
+
+Your wallet is denominated in USD. CNY payments use the quote shown at confirmation. Review the total again if the quote changes. After paying, check the order status and wallet transactions to confirm that the funds were credited.
+
+## Review orders and transactions
+
+- **Recharge orders** supports combined filters for order number, date range, amount, and payment status. Export the filtered results when needed.
+- **Wallet transactions** shows credits, instance prepayments, refunds, and other balance changes. Export the current page from this view.
+- If your order is pending, check its status later. Include the order number and payment time when contacting support.
+
+## How instance billing works
+
+The console displays hourly rates, and NoctNode settles actual running seconds. You need one hour of balance at creation. Billing starts when the instance runs, prepays up to one hour at a time, and renews according to available funds. Unused prepayment returns to your wallet after the instance ends. A failed instance that never reached running status incurs no runtime charge.
+
+A GPU instance rate includes the card count at the per-card price and any extra data-disk capacity selected at creation. Open the instance details for accrued charges, the prepaid-through time, and individual charging periods.
+
+### Match instance charges to wallet transactions
+
+Open **My instances → Instance details → Charge details**. Each period shows the start and end of your prepaid time. An active period can show **In progress** until its final charge is settled. The accrued total adds up settled periods, so the wallet may show a larger prepayment while a period is open.
+
+For example, an instance priced at \$0.24 per hour that runs for 15 minutes costs \$0.24 × 900 ÷ 3600 = **\$0.06**. The first prepayment is \$0.24, and \$0.18 returns to your wallet after destruction. If you had prepaid a second period that had yet to start, that full amount also returns. Check **Wallet transactions** for the separate prepayments and refunds.
+
+## Retention and resumption
+
+If your balance can no longer fund a running instance, the instance is suspended and SSH and web terminal connections close. Background processes are paused and disks are retained at no charge for **two hours**. The console shows the deadline. Once your balance covers an hour, NoctNode prepays and resumes the instance automatically. Use the connection details shown after resumption.
+
+You may receive notices when funds are low, when an instance is suspended, before destruction, and after destruction. If your balance still falls short at the deadline, NoctNode destroys the instance and its disks.
+
+<Warning>
+Retention is time-limited. Back up files that you need to keep outside the instance.
+</Warning>
+
+## Example: verify a top-up and wallet credit
+
+<Steps>
+  <Step title="Review the method and amount">
+    Select 50 USD under **Wallet and billing**, click **Pay**, and choose an enabled method. CNY methods show the amount payable in CNY. Review the updated amount before paying if the quote changes.
+  </Step>
+  <Step title="Find the matching recharge order">
+    Open **Recharge orders** and enter the order number or its prefix. If you don't have the number, combine the purchase date, an amount range including 50 USD, and the relevant status. Open the order to check the payment and credit status.
+  </Step>
+  <Step title="Match the wallet credit">
+    Once the order is credited, find the USD top-up under **Wallet transactions**. If the balance is lower than expected, check for automatic prepayments by running instances. Compare them with the prepaid periods and settled amounts in **Charge details**.
+  </Step>
+</Steps>
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="My card was charged. Why hasn't the balance changed?">
+    Check the corresponding order and wallet transactions. If it is still processing, save the order number, payment time, and the transaction reference on your receipt. Use those details to [contact support](/en/guide/support) if the credit does not arrive.
+  </Accordion>
+  <Accordion title="How can I tell whether a suspended instance will resume after a top-up?">
+    Within the retention window, compare your available wallet balance with the instance's full hourly rate. Once you have enough for an hour, it renews and resumes automatically. Copy the current SSH command after the instance is running. An instance destroyed after the deadline cannot be revived with a top-up.
+  </Accordion>
+  <Accordion title="Why is the first debit larger than the runtime charge?">
+    The first debit is a prepayment. After destruction, the service settles actual runtime seconds and returns unused funds to the wallet. While the instance runs, check the prepaid-through time and charge details.
+  </Accordion>
+</AccordionGroup>

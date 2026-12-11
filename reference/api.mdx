@@ -1,0 +1,164 @@
+---
+title: "API 使用参考"
+description: "使用个人 API 密钥调用 NoctNode API，并了解权限、重试和错误格式。"
+---
+
+## 地址与认证
+
+使用控制台同域的 API 地址 `https://console.noctnode.com/api/v1`。在控制台打开**密钥 → API 密钥**，创建一个具备所需权限和期限的个人 API 密钥。密钥明文只显示一次。
+
+程序通过 `Authorization: Bearer` 发送密钥。有效权限由密钥选择的权限与用户当前角色共同决定。个人会话管理、两步验证设置及某些管理员操作仅支持浏览器会话。
+
+```bash
+curl --fail-with-body \
+  --header "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  https://console.noctnode.com/api/v1/me
+```
+
+执行示例前，从本机凭证存储设置 `NOCTNODE_API_KEY`。调用 `GET /me` 要为密钥勾选 `profile:read`。撤销密钥后，后续请求需要换用有效密钥。
+
+## 常用接口
+
+下表路径相对 `/api/v1`。
+
+| 功能 | 请求 |
+| --- | --- |
+| 账户与偏好 | `GET /me` 查看本人资料和权限。 `PATCH /me` 更新允许修改的资料字段。 |
+| SSH 公钥 | `GET /ssh-keys` 列表，`POST /ssh-keys` 添加，`DELETE /ssh-keys/{id}` 撤销。 |
+| 算力目录和实例 | `GET /compute/catalog` 查看目录。 `GET /instances` 列表，`POST /instances` 创建，`GET /instances/{id}` 查看详情，`DELETE /instances/{id}` 销毁。 |
+| 实例费用与公钥 | `GET /instances/{id}/charges` 查看分段费用。 `POST /instances/{id}/ssh-keys` 添加，`DELETE /instances/{id}/ssh-keys/{key_id}` 移除。 |
+| 钱包和账单 | `GET /me/wallet` 查看余额，`GET /me/wallet/transactions` 看流水，`GET /me/recharge-orders` 按条件筛选本人充值订单。 |
+| 支付方式与订单 | `GET /me/recharge-payment-options?amount_usd=50` 查报价。Stripe 用 `POST /me/recharge-orders` 创建订单，微信支付与支付宝用 `POST /me/recharge-orders/native`。用 `GET /me/recharge-orders/{id}` 查询状态。 |
+| 个人活动 | `GET /me/audit-logs` 查看本人记录。 |
+| NoctNode AI | `GET /me/assistant/conversations` 查看会话，`GET /me/assistant/quota` 查看额度，`POST /me/assistant/messages` 接收流式回复。这组接口要求浏览器会话和 `assistant:use`。 |
+| 公开信息和反馈 | `GET /public/config`、`GET /announcements`、`GET /news` 读取公开配置和内容。 `POST /contact-messages` 提交反馈，`POST /newsletter-subscribers` 提交订阅。 |
+
+实例网页终端使用浏览器登录会话，通过控制台打开。管理员 API 按模块提供独立权限，管理操作路径通常位于 `/admin/`。
+
+## 分页与重试
+
+常规列表支持 `limit` 和 `offset`，外部结果以具体接口约定为准。充值订单可组合 `q`、`status`、`from`、`before`、`min_usd` 和 `max_usd`。金额参数使用美元十进制字符串。
+
+创建实例或充值订单时，按接口要求发送 `Idempotency-Key`。遇到超时并需要重试同一次操作时，复用原请求的键和参数。使用原键提交不同的参数可能返回冲突。
+
+## 错误与排查
+
+错误响应包含 `error.code`、`error.message` 和请求编号 `request_id`。可通过 HTTP 状态区分凭据无效（401）、权限不足（403）、冲突（409）、参数无效（422）、限流（429）以及服务不可用（503）。限流时参照响应中的 `Retry-After` 等待后重试。
+
+联系支持时提供接口路径、错误码和请求编号，并隐去密钥及其他敏感信息。[联系支持](/guide/support)
+
+## 实操：查询目录并创建实例
+
+目录、创建、实例详情和费用接口都要求 `instance:manage`。如果只需读钱包，给密钥授予 `wallet:read` 即可。下面用 `curl` 发请求、用 `uuidgen` 生成幂等键，并用 `jq` 选取实例详情中的必要字段。
+
+### 1. 查询当前目录和余额
+
+```bash
+API_BASE='https://console.noctnode.com/api/v1'
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/compute/catalog"
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/me/wallet"
+```
+
+- `regions` 列出区域 ID 和可售资源。CPU 套餐从顶层 `cpu` 取 ID，排除该区域 `sold_out_plan_ids` 中的套餐。
+- GPU 型号从顶层 `gpu` 取 ID，在所选区域的 `gpu` 条目核对 `available_gpu_count`。请求两张卡时，额外数据盘上限取 `max_extra_disk_gib_by_gpu_count[1]`。
+- 钱包返回十进制字符串 `balance_usd`。按完整小时价核对余额，避免客户端把美元金额转换成浮点数。
+
+### 2. 准备请求并提交一次
+
+把下方示例保存为 `instance.json`，将示例 UUID 换成目录里可用的区域和规格 ID。
+
+<Tabs sync={false}>
+  <Tab title="CPU 请求">
+    ```json
+    {
+      "name": "experiment-01",
+      "region_id": "11111111-1111-4111-8111-111111111111",
+      "plan_id": "22222222-2222-4222-8222-222222222222"
+    }
+    ```
+  </Tab>
+  <Tab title="GPU 请求">
+    ```json
+    {
+      "name": "training-01",
+      "region_id": "11111111-1111-4111-8111-111111111111",
+      "gpu_model_id": "33333333-3333-4333-8333-333333333333",
+      "gpu_count": 2,
+      "extra_disk_gib": 30
+    }
+    ```
+  </Tab>
+</Tabs>
+
+GPU 必须填 `gpu_count`。`extra_disk_gib` 可省略，填写时按 10 GiB 增加并遵守目录上限。创建时安装本人已有的公钥可传 `ssh_key_ids`，同时授予密钥 `ssh_key:manage`。由服务端选择目录绑定的镜像。
+
+生成并保存一个唯一的 `REQUEST_KEY`。下面的请求会实际创建计费实例，执行前确认规格和预算。
+
+```bash
+# 只在发起新操作时生成一次，重试保留这个值
+REQUEST_KEY="$(uuidgen)"
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  -H "Idempotency-Key: ${REQUEST_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @instance.json \
+  "$API_BASE/instances"
+```
+
+保存返回的 `id`。创建时返回的状态可能仍是 `requested` 或 `provisioning`。超时后用相同的键和同一份请求体重试，不要再次运行生成键的命令。
+
+### 3. 查看状态和分段费用
+
+把 `INSTANCE_ID` 设为上一请求返回的 ID。详情可能包含实例登录密码，日志只记录排查所需字段。
+
+```bash
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/instances/$INSTANCE_ID" |
+  jq '{name, status, paid_until, host: .access.host, port: .access.port}'
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/instances/$INSTANCE_ID/charges?limit=10&offset=0"
+```
+
+`status` 为 `running` 且 `access` 有值时可以 [连接实例](/guide/ssh)。费用中的 `prepaid_usd` 是预付款，`used_seconds` 和 `used_usd` 在该段未结算时为 `null`。销毁前先备份，[实例指南](/guide/instances#销毁实例)说明了数据和结算的影响。
+
+## 实操：组合筛选充值订单
+
+用具有 `payment:manage` 的密钥查询本人订单。下面筛选一个 UTC 日期范围内、已成功且金额不低于 10 USD 的订单。
+
+```bash
+curl --fail-with-body -sS --get \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  --data-urlencode 'status=succeeded' \
+  --data-urlencode 'from=2026-12-01T00:00:00Z' \
+  --data-urlencode 'before=2026-12-02T00:00:00Z' \
+  --data-urlencode 'min_usd=10.00' \
+  --data-urlencode 'limit=20' \
+  --data-urlencode 'offset=0' \
+  "$API_BASE/me/recharge-orders"
+```
+
+`from` 包含起点，`before` 不包含终点。可用 `q` 匹配完整单号或前缀。用返回的 `items` 和 `total` 判断是否继续分页。只想确认是否到账时，查询订单的 `credited_at` 并在[钱包流水](/guide/billing)核对。
+
+## 常见问题
+
+<AccordionGroup>
+  <Accordion title="同一把密钥能请求 /me，为什么不能创建实例？">
+    `GET /me` 使用 `profile:read`，创建使用 `instance:manage`。密钥范围和账号当前角色都要拥有相应权限。无效、过期或撤销的密钥也可能返回 401。
+  </Accordion>
+  <Accordion title="创建返回 409，应该直接重试吗？">
+    先根据 `error.code` 处理。遇到 `capacity_unavailable` 重新查库存，遇到 `insufficient_balance` 先充值。换规格或参数属于新的创建请求，要用新的幂等键。
+  </Accordion>
+  <Accordion title="如何向支持提供 API 错误？">
+    提供 HTTP 状态、路径、`error.code`、`request_id` 和发生时间。可以保留脱敏过的请求参数，但不要发送 Authorization 头或实例密码。
+  </Accordion>
+</AccordionGroup>

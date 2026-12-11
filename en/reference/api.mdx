@@ -1,0 +1,164 @@
+---
+title: "API reference"
+description: "Call the NoctNode API with a personal API key and handle permissions, retries, and errors."
+---
+
+## Base URL and authentication
+
+Use the console's API base URL at `https://console.noctnode.com/api/v1`. Open **Keys → API keys** in the console and create a personal key with the permissions and expiry you need. The full key is displayed once.
+
+Send the key in an `Authorization: Bearer` header. Effective permissions are the intersection of the key's scopes and your current roles. Browser session management, two-step verification settings, and some privileged administration actions require a browser session.
+
+```bash
+curl --fail-with-body \
+  --header "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  https://console.noctnode.com/api/v1/me
+```
+
+Set `NOCTNODE_API_KEY` from your local secret store before running the example. Select `profile:read` to call `GET /me`. Once a key is revoked, subsequent requests need a valid key.
+
+## Common endpoints
+
+Paths below are relative to `/api/v1`.
+
+| Feature | Requests |
+| --- | --- |
+| Account and preferences | `GET /me` reads your profile and permissions. `PATCH /me` updates permitted profile fields. |
+| SSH public keys | `GET /ssh-keys` lists keys, `POST /ssh-keys` adds one, and `DELETE /ssh-keys/{id}` revokes one. |
+| Compute and instances | `GET /compute/catalog` shows the catalog. `GET /instances` lists instances, `POST /instances` creates one, `GET /instances/{id}` reads its details, and `DELETE /instances/{id}` destroys it. |
+| Instance charges and public keys | `GET /instances/{id}/charges` lists charging periods. `POST /instances/{id}/ssh-keys` installs a key and `DELETE /instances/{id}/ssh-keys/{key_id}` removes it. |
+| Wallet and billing | `GET /me/wallet` reads the balance, `GET /me/wallet/transactions` lists transactions, and `GET /me/recharge-orders` filters your recharge orders. |
+| Payment methods and orders | `GET /me/recharge-payment-options?amount_usd=50` returns quotes. Use `POST /me/recharge-orders` to create a Stripe order or `POST /me/recharge-orders/native` for WeChat Pay and Alipay. Check status with `GET /me/recharge-orders/{id}`. |
+| Personal activity | `GET /me/audit-logs` lists your own activity. |
+| NoctNode AI | `GET /me/assistant/conversations` lists conversations, `GET /me/assistant/quota` reads usage limits, and `POST /me/assistant/messages` streams an answer. These routes require a browser session and `assistant:use`. |
+| Public information and feedback | `GET /public/config`, `GET /announcements`, and `GET /news` read public configuration and content. Use `POST /contact-messages` for feedback and `POST /newsletter-subscribers` to subscribe. |
+
+Open the instance web terminal from the console using a browser session. Administrator APIs have separate per-feature permissions and typically use paths under `/admin/`.
+
+## Pagination and retries
+
+Standard lists accept `limit` and `offset`. See each endpoint for any exceptions. Recharge orders support combined `q`, `status`, `from`, `before`, `min_usd`, and `max_usd` filters. Send USD amounts as decimal strings.
+
+For instance creation and recharge orders, send an `Idempotency-Key` as required by the endpoint. Reuse the original key and parameters when retrying the same operation after a timeout. Submitting different parameters with the original key can cause a conflict.
+
+## Errors and troubleshooting
+
+Error responses include `error.code`, `error.message`, and a `request_id`. Status codes distinguish invalid credentials (401), insufficient permission (403), conflicts (409), invalid input (422), rate limiting (429), and an unavailable service (503). For rate limits, wait for the time shown in the `Retry-After` header before retrying.
+
+When contacting support, include the endpoint path, error code, and request ID. Redact your API key and any other sensitive data. [Contact support](/en/guide/support)
+
+## Walkthrough: look up compute and create an instance
+
+The catalog, create, instance details, and charges endpoints require `instance:manage`. If you only need to read the wallet, grant the key `wallet:read`. The examples use `curl` for requests, `uuidgen` for the idempotency key, and `jq` to select fields from the instance details.
+
+### 1. Look up the current catalog and balance
+
+```bash
+API_BASE='https://console.noctnode.com/api/v1'
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/compute/catalog"
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/me/wallet"
+```
+
+- `regions` lists region IDs and available configurations. Take CPU plan IDs from the top-level `cpu` array and exclude plans listed in the region's `sold_out_plan_ids`.
+- Take GPU model IDs from the top-level `gpu` array. In the chosen region's `gpu` entry, check `available_gpu_count`. For two cards, get the extra disk limit from `max_extra_disk_gib_by_gpu_count[1]`.
+- The wallet returns `balance_usd` as a decimal string. Compare it with the full hourly price using decimal arithmetic.
+
+### 2. Prepare the request and submit it once
+
+Save an example below as `instance.json`. Replace the sample UUIDs with an available region and configuration from the catalog.
+
+<Tabs sync={false}>
+  <Tab title="CPU request">
+    ```json
+    {
+      "name": "experiment-01",
+      "region_id": "11111111-1111-4111-8111-111111111111",
+      "plan_id": "22222222-2222-4222-8222-222222222222"
+    }
+    ```
+  </Tab>
+  <Tab title="GPU request">
+    ```json
+    {
+      "name": "training-01",
+      "region_id": "11111111-1111-4111-8111-111111111111",
+      "gpu_model_id": "33333333-3333-4333-8333-333333333333",
+      "gpu_count": 2,
+      "extra_disk_gib": 30
+    }
+    ```
+  </Tab>
+</Tabs>
+
+GPU requests need `gpu_count`. You can omit `extra_disk_gib` or request it in 10 GiB increments within the catalog limit. To install your existing public keys at creation, pass `ssh_key_ids` and grant the token `ssh_key:manage`. The service uses the image bound to the catalog configuration.
+
+Generate and keep a unique `REQUEST_KEY`. This request creates a billable instance, so check the choice and budget before running it.
+
+```bash
+# Generate this once for a new operation. Keep it for retries.
+REQUEST_KEY="$(uuidgen)"
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  -H "Idempotency-Key: ${REQUEST_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @instance.json \
+  "$API_BASE/instances"
+```
+
+Save the returned `id`. A new instance can still be `requested` or `provisioning`. If the request times out, retry with the same key and request body. Skip the line that generates a key when retrying.
+
+### 3. Check status and charging periods
+
+Set `INSTANCE_ID` to the ID from the previous response. Instance details can contain a login password, so log only the fields you need.
+
+```bash
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/instances/$INSTANCE_ID" |
+  jq '{name, status, paid_until, host: .access.host, port: .access.port}'
+
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "$API_BASE/instances/$INSTANCE_ID/charges?limit=10&offset=0"
+```
+
+You can [connect to the instance](/en/guide/ssh) when its `status` is `running` and `access` has a value. In the charge response, `prepaid_usd` is the prepayment, and `used_seconds` and `used_usd` remain `null` until the period settles. Back up your files before destruction. See [the instance guide](/en/guide/instances#destroy-an-instance) for the effect on disks and billing.
+
+## Walkthrough: combine recharge order filters
+
+Use a key with `payment:manage` to list your own orders. This example asks for successful orders of at least 10 USD in a UTC date range.
+
+```bash
+curl --fail-with-body -sS --get \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  --data-urlencode 'status=succeeded' \
+  --data-urlencode 'from=2026-12-01T00:00:00Z' \
+  --data-urlencode 'before=2026-12-02T00:00:00Z' \
+  --data-urlencode 'min_usd=10.00' \
+  --data-urlencode 'limit=20' \
+  --data-urlencode 'offset=0' \
+  "$API_BASE/me/recharge-orders"
+```
+
+`from` includes its boundary. `before` excludes its boundary. Use `q` to match a full order number or prefix. Use `items` and `total` to decide whether to fetch the next page. To confirm a credit, look for `credited_at` and check [wallet transactions](/en/guide/billing).
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why can a key request /me but not create an instance?">
+    `GET /me` uses `profile:read`; creation uses `instance:manage`. The token scope and the account's current role both need the permission. An invalid, expired, or revoked key can return 401.
+  </Accordion>
+  <Accordion title="Should I retry immediately when creation returns 409?">
+    Start with `error.code`. For `capacity_unavailable`, check the catalog again. For `insufficient_balance`, top up. Changing the configuration or parameters starts a new operation and needs a new idempotency key.
+  </Accordion>
+  <Accordion title="What should I send to support for an API error?">
+    Include the HTTP status, path, `error.code`, `request_id`, and time. You can include redacted parameters. Remove the Authorization header and instance password.
+  </Accordion>
+</AccordionGroup>

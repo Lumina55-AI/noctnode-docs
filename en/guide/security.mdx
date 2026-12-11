@@ -1,0 +1,62 @@
+---
+title: "Account and security"
+description: "Manage passwords, Google sign-in, two-step verification, sessions, and access keys."
+---
+
+## Sign-in and recovery
+
+- Use your sign-in email and password. If you forget your password, open **Forgot password** on the sign-in page and follow the emailed link. Sign in again after submitting the new password.
+- Where Google sign-in is enabled, link it in **Settings → Google account**. Sign in again before authorizing the link. Accounts with the same email require explicit linking.
+- Unlinking Google requires your current password. If you use only Google, set a local password through password recovery first.
+
+## Turn on two-step verification
+
+Every account can enable it from **Settings → Two-step verification**. It is off by default.
+
+<Steps>
+  <Step title="Set up an authenticator">
+    Start the setup wizard and scan the QR code with an authenticator app, or enter the setup key manually.
+  </Step>
+  <Step title="Enter a verification code">
+    Enter the six-digit code from your app. Once enabled, both password and Google sign-in require the second step, and your other browser sessions are signed out.
+  </Step>
+  <Step title="Save your recovery codes">
+    Save the one-time recovery codes shown at the end of setup. You see the codes only when they are issued.
+  </Step>
+</Steps>
+
+If your authenticator is unavailable, select **Use a recovery code** on the verification page and enter an unused code. Each code works once. Generating a fresh set immediately invalidates the old codes. Changing two-step settings may require signing in again. Resetting your password still requires the enabled second step on your next sign-in.
+
+<Warning>
+If you lose both your authenticator and all recovery codes, you cannot regain access on your own. Store the codes somewhere secure that you can access separately.
+</Warning>
+
+## Manage sessions and keys
+
+| Credential | Where to manage it | Purpose |
+| --- | --- | --- |
+| Browser session | **Settings** | Review sessions and revoke any you no longer use. Signing out ends the current session. |
+| Personal API key | **Keys → API keys** | Grant a script the permissions and lifetime it needs. The full key appears only at creation. Revoke it whenever needed. |
+| SSH public key | **Keys → SSH public keys** | Save a public key to install on selected instances. Keep the corresponding private key on your device. |
+
+See the [API reference](/en/reference/api) and [SSH access](/en/guide/ssh) for examples.
+
+## Example: give a local script its own key
+
+<Steps>
+  <Step title="Select only the permissions you need">
+    Open **Keys → API keys → Create API key**. Use a recognizable name such as `wallet-report`. A script that only checks balance or transactions needs `wallet:read`.
+  </Step>
+  <Step title="Save and test the key">
+    Choose an expiry, create the key, and store the one-time value in your local secret store. Use it to call the [wallet endpoint](/en/reference/api) and verify the account and access.
+  </Step>
+  <Step title="Revoke unused keys">
+    Find the old key in **API keys** and revoke it. If the script still needs access, switch it to a fresh key and verify it before revoking the old one. If you suspect a leak, revoke the exposed key immediately.
+  </Step>
+</Steps>
+
+## Common questions
+
+**Can I enable two-step verification if I sign in with Google?** Yes. Once you enable it in account settings, Google login also requires the second step. Keep the one-time recovery codes in case you replace your phone or authenticator.
+
+**What happens when I remove an SSH public key from the console?** The platform removes its installation from running instances. To remove it from just one instance, use that instance's details. Manage keys you installed manually inside the instance.

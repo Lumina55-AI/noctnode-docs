@@ -1,0 +1,53 @@
+---
+title: "Quickstart"
+description: "Sign in, add funds, choose a configuration, and connect to your first instance."
+---
+
+<Note>
+Anyone with an account can sign in. Creating an instance requires the appropriate permission. Ask your administrator if **Create instance** is missing from the sidebar.
+</Note>
+
+<Steps>
+  <Step title="Sign in to the console">
+    Open the [console](https://console.noctnode.com/login?lang=en). For your first visit, register with an email verification code. Where Google sign-in is enabled, you can also use a Google account.
+  </Step>
+  <Step title="Add funds to your wallet">
+    Open **Wallet & billing**, choose an amount, and click **Pay**. Select an available payment method and confirm. You need enough balance to cover one hour of the chosen configuration before you can create it.
+  </Step>
+  <Step title="Create an instance">
+    Open **Create instance**. Select a CPU plan or a GPU model and card count, then choose an available region and review the image. Check the hourly rate, disks, and optional SSH public keys before submitting.
+  </Step>
+  <Step title="Connect and start working">
+    When the instance is running and its connection details are ready, copy the SSH command from the details page or open **Web terminal**. Back up any results you want to retain outside the instance.
+  </Step>
+  <Step title="Finish the instance">
+    When your work is complete, verify the instance name and choose **Destroy**. NoctNode settles actual running time when the instance ends and returns unused prepayment to your wallet.
+  </Step>
+</Steps>
+
+<Columns cols={2}>
+  <Card title="SSH and web terminal" icon="terminal" href="/en/guide/ssh">See sign-in methods, key management, and connection troubleshooting.</Card>
+  <Card title="Billing and transactions" icon="receipt" href="/en/guide/billing">Review hourly prices, renewals, and retention rules.</Card>
+</Columns>
+
+## Example: run a small job and keep the output
+
+Use a CPU plan to confirm that your account, connection, and data disk are ready. Once it is running, open the web terminal and run:
+
+```bash
+whoami
+df -h /home/work
+printf 'NoctNode connection check\n' > /home/work/hello.txt
+cat /home/work/hello.txt
+```
+
+You should see the `work` user, the data disk capacity, and the text you wrote. Use the [SSH file example](/en/guide/ssh) to take a copy back to your device. After verifying that the output is backed up outside the instance, destroy the instance and check the bill.
+
+## Where to look if you get stuck
+
+| Where you got stuck | What to check |
+| --- | --- |
+| Create instance is missing | Verify the account you signed in with, then ask an administrator to check your instance management permission. |
+| The wallet balance is too low | Compare the available USD balance with the full hourly rate on the confirmation screen. Retry after the top-up is credited. |
+| A listed configuration cannot be submitted | Refresh availability and choose a region, plan, or card count with capacity. |
+| The instance is running but the terminal won't open | Wait for connection details, check your browser session, then try SSH or [troubleshoot the connection](/en/guide/ssh#troubleshoot-a-connection). |

@@ -1,0 +1,41 @@
+---
+title: "About NoctNode"
+description: "Learn how NoctNode compute, billing, and account features work."
+---
+
+NoctNode provides on-demand CPU and GPU instances. Choose an available region and review the image bound to the configuration. Install dependencies on your instance, then run and manage your workload over SSH or in the web terminal.
+
+<Columns cols={2}>
+  <Card title="Run workloads" icon="cpu" href="/en/guide/environments">
+    Choose a CPU plan or a GPU model and card count. The creation page shows the resources and price.
+  </Card>
+  <Card title="Track costs" icon="wallet" href="/en/guide/billing">
+    Your wallet uses USD. Instance rates are shown per hour and charges reflect the actual seconds used.
+  </Card>
+  <Card title="Protect your account" icon="shield" href="/en/guide/security">
+    Manage sessions, two-step verification, and the credentials you use for scripts and remote access.
+  </Card>
+  <Card title="Find answers and act" icon="sparkles" href="/en/guide/assistant">
+    Use NoctNode AI to look up your instances, wallet, and the relevant documentation.
+  </Card>
+</Columns>
+
+## Feature availability
+
+Instance creation, the administration area, and some assistant and payment features depend on account permissions or enabled services. Check the console for available configurations, prices, regions, and capacity. Team workspaces, monthly plans, and spot instances are currently unavailable.
+
+Follow the [quickstart](/en/guide/getting-started) to create your first instance.
+
+## Start with the workload
+
+| What you want to do | Where to start | What to do when finished |
+| --- | --- | --- |
+| Test a script or process a small data batch | Choose a [CPU plan](/en/guide/environments) by cores and memory. Run a command and inspect the output in the [web terminal](/en/guide/ssh#use-the-web-terminal). | Save the result outside the instance and [destroy it](/en/guide/instances#destroy-an-instance). |
+| Train a model or test inference | [Choose GPUs](/en/guide/environments) after checking VRAM, card count, image, and data disk space. | Connect over SSH and check the devices. Back up model weights and logs outside the instance as you work. |
+| Query the catalog or orders from a local script | Create a personal API key with the relevant scopes and follow the [API walkthroughs](/en/reference/api). | Keep request IDs and business results in your logs, and keep the key in a local secret store. |
+
+## Common questions
+
+**Do I need to migrate my whole local environment?** Start with an image close to your dependencies, install what is missing after connecting, and put the project and data under `/home/work`. Review the image and disks before creation and keep your results outside the instance before destruction.
+
+**Does the instance end when my workload finishes?** The instance continues running and billing. Once your work is done, back up the output and destroy the instance from its details.

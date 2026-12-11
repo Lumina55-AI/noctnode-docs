@@ -1,0 +1,57 @@
+---
+title: "Create and manage instances"
+description: "Create, connect to, use, and destroy CPU or GPU instances."
+---
+
+## Before you create an instance
+
+In **Create instance**, select an available configuration and region. Review the name, resources, image, disks, and total hourly rate. Your wallet must cover one hour at that rate. [Choose compute](/en/guide/environments)
+
+For key-based access, select a saved public key or paste a new one during creation. For password access, find the instance-specific password after it is ready.
+
+## Use an instance and check its status
+
+| Stage | What you can do in the console |
+| --- | --- |
+| Provisioning | Monitor progress in the instance details. The host, port, and sign-in options appear when the connection is ready. |
+| Running | Open SSH or the web terminal. Review charges, prepaid time, and installed public keys. |
+| Retention after insufficient funds | Check the retention deadline and replenish your wallet. Access resumes automatically once you meet the restart threshold. |
+| Ended | Open **My instances → Ended** to see history and the final charges. |
+
+<Columns cols={2}>
+  <Card title="Connect to your instance" icon="terminal" href="/en/guide/ssh">Copy its SSH command or open the web terminal.</Card>
+  <Card title="Recover an unpaid instance" icon="clock" href="/en/guide/billing#retention-and-resumption">See how top-ups and resumption work during the two-hour window.</Card>
+</Columns>
+
+## Destroy an instance
+
+Verify the target, then choose **Destroy** and confirm. Destruction stops the instance and removes its system and data disks. NoctNode settles actual running seconds and returns unused prepayment to your wallet after the instance ends.
+
+<Warning>
+Closing SSH or the web terminal leaves a running instance billable. The console offers destruction and has no manual stop control. Back up anything you need to retain outside the instance before destroying it.
+</Warning>
+
+## Example: create an instance and take the results with you
+
+<Steps>
+  <Step title="Give the instance a recognizable name">
+    Open **Create instance**, choose a configuration and region, and use a name such as `experiment-01`. Review the image, disks, hourly rate, and public key before submitting. If the result is unclear, look for that name under **My instances** before submitting again.
+  </Step>
+  <Step title="Wait for the connection and write to the data disk">
+    Check the state in the instance details. When it is running and the connection details are ready, open the web terminal or copy the SSH command. Put outputs you need to take with you under `/home/work` and check the free space before starting the job.
+  </Step>
+  <Step title="Back up, destroy, and check the charge">
+    Copy the output outside the instance and verify that the backup opens. Check the name once more in the details and select **Destroy**. After the instance appears under **Ended**, review its charge details and wallet refunds.
+  </Step>
+</Steps>
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why is the instance running without an SSH address?">
+    Connection details may still be getting ready. Reopen the details and wait for a host and port. If access remains unavailable, include the state and request ID when you [contact support](/en/guide/support).
+  </Accordion>
+  <Accordion title="Why is my instance still listed after I closed SSH or refreshed the page?">
+    Closing the client ends your connection. The instance continues to run and bill. After finishing your work, back it up and destroy the instance from its details.
+  </Accordion>
+</AccordionGroup>

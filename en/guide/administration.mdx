@@ -1,0 +1,55 @@
+---
+title: "Platform administration"
+description: "Manage accounts, compute, payments, content, email, and platform logs according to your permissions."
+---
+
+Select **Platform administration** from the console sidebar. Each role determines which areas and operations are available. Administrators manage their own resources in their personal workspace.
+
+## Users and roles
+
+In **User management**, search, create, and edit accounts, or review roles, wallets, and recharge history. Authorized administrators can adjust balances, disable accounts, or reset passwords. Disabling or deleting an account ends its active instances and settles their charges first. Some privileged actions require the primary administrator and a browser session.
+
+Open **Roles & permissions** to review available permissions. The primary administrator can maintain custom roles and grant them to users. Grant the permissions each role needs.
+
+## Compute
+
+| Area | What you can manage |
+| --- | --- |
+| Scheduler setup | Connect the compute service, select a project, and configure SSH forwarding in the setup wizard. |
+| Images | Register CPU and GPU images for plans and models. |
+| CPU plans | Manage CPU cores, memory, hourly rates, images, and availability. This area also provides instance quota and disk settings. |
+| GPU models | Manage per-card prices, specifications, images, and hardware settings. |
+| Regions and pools | Register regions and capacity pools, then associate capacity with catalog configurations. |
+| Compute cluster | Review node health, NoctNode version, resource allocation, images, and metrics. Run node checks or change scheduling when authorized. |
+| All instances | Filter by status, review configuration and charges, or destroy an instance when needed. |
+
+Check capacity in **Compute cluster** before enabling catalog items. Review the scope and availability of configurations before changing prices.
+
+## Payments and service settings
+
+- **Recharge orders** filters by user, order number, status, time, or amount. Review the corresponding credits and adjustments in the user's wallet.
+- **Payment channels** manages Stripe, WeChat Pay, and Alipay. **Exchange rates** manages automatic quotes and the fallback rate used by CNY payment methods.
+- **System settings** manages Google sign-in and object storage. Use **Platform files** for assets such as announcement images.
+- **AI assistant → Channel settings** manages model channels and the default model. Test connections and set usage limits there.
+
+## Content, email, and operations
+
+Use **Announcements** to edit, schedule, and publish content. Choose placements such as the public website, the console banner, or the notification bell. In **Contact & feedback**, review and handle submissions. **Subscriptions** manages website subscribers.
+
+Use **Email service** to manage SMTP, email templates, and delivery records. With permission, send test or manual emails. Find business actions in **Platform audit** and use request IDs to diagnose failures in **Runtime logs**. **System information** shows metrics for the business services and their environment. For compute-node metrics, use **Compute cluster**.
+
+## Example: publish a CPU plan
+
+1. In **Compute cluster**, verify that the target node is online and has sufficient CPU, memory, and disk space. Confirm that it belongs to the intended resource pool.
+2. Register a CPU image in **Images**. Under **CPU plans**, set the hardware, hourly rate, and image. Confirm the relevant configuration is offered under **Regions and resource pools**.
+3. Enable the plan, return to **Create instance** in the user workspace, and select the target region. Verify the plan, price, availability, and image. Run a short provisioning check when needed after the new configuration takes effect.
+
+## Example: trace a top-up that was not credited
+
+Open **Recharge orders** and search by order prefix or user email. Narrow the results by status, dates, and amount as needed. Open the order to check the method and credit status. Check the user's **Wallet** for a matching credit or adjustment. If you have a request ID, look for the operation in **Run logs**.
+
+## Common questions
+
+**Where should I look if a new user can sign in but cannot create an instance?** Review the assigned role under **Users**, then confirm its instance management permission under **Roles and permissions**. Check plan and region availability separately on the creation page.
+
+**Does a price change recalculate existing instance charges?** Each instance stores its hourly rate at creation. Catalog price changes apply to new instances. Running and historical instances keep their original rate.

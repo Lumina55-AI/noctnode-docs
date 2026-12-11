@@ -1,0 +1,121 @@
+---
+title: "NoctNode documentation"
+sidebarTitle: "Documentation home"
+description: "Choose CPU or GPU compute, run your workloads, and manage billing and account access."
+---
+
+<div className="nn-home">
+  <section className="nn-home-hero">
+    <div className="nn-home-hero-copy">
+      <h2>Run your first instance</h2>
+      <p>Use a CPU instance for development and data processing, or choose a GPU for training and inference. Pick a configuration and region, review the image and disk, then connect through SSH or the web terminal.</p>
+      <div className="nn-home-actions">
+        <a className="nn-home-action" href="/en/guide/getting-started"><strong>Start the quickstart</strong></a>
+        <a href="https://console.noctnode.com/login?lang=en">Open console</a>
+      </div>
+    </div>
+
+    <div className="nn-home-terminal">
+      <h3>Example connection</h3>
+
+      ```bash SSH
+      ssh -p 2222 work@203.0.113.10
+      ```
+
+      <p>Copy your SSH command from <strong>My instances → Instance details</strong>. Use the host and port listed there.</p>
+    </div>
+  </section>
+
+  ## What to check before you deploy
+
+  <Columns cols={3}>
+    <Card title="Compute and availability" icon="cpu" href="/en/guide/environments" className="nn-home-card">
+      CPU plans include fixed cores and memory. For GPU workloads, check the model, card count, VRAM, and regional availability.
+    </Card>
+    <Card title="Image and data disk" icon="hard-drive" href="/en/guide/environments#images-and-disks" className="nn-home-card">
+      Review the runtime in the image and the capacity of `/home/work`. Eligible GPU configurations support extra space in 10 GiB increments at creation.
+    </Card>
+    <Card title="Balance and hourly rate" icon="wallet" href="/en/guide/billing" className="nn-home-card">
+      Your balance needs to cover one hour before creation. The GPU total depends on card count and any extra disk space you select.
+    </Card>
+  </Columns>
+
+  ## Connect, verify, and finish
+
+  <Tabs sync={false}>
+    <Tab title="SSH login" icon="terminal">
+      When the instance is **Running**, copy the command from its details. Sign in with the instance password, or save a public key under **Keys → SSH keys** and install it from the instance details. Keep the private key on your device.
+
+      Check your user and data disk after signing in. On GPU instances, run `nvidia-smi` to inspect the devices.
+
+      ```bash
+      whoami
+      df -h /home/work
+      ```
+
+      [See how to install a public key or troubleshoot a connection](/en/guide/ssh)
+    </Tab>
+    <Tab title="Web terminal" icon="monitor">
+      Open **My instances → Instance details → Web terminal** to enter the `work` environment using your browser session. Use it to read logs, check files, or run a quick command.
+
+      If the terminal disconnects, check that the instance is running and that you're still signed in. The instance continues running and billing when you close the browser tab.
+
+      [Read the web terminal guide](/en/guide/ssh#use-the-web-terminal)
+    </Tab>
+    <Tab title="Back up and destroy" icon="archive">
+      When the job finishes, copy your code, model weights, and outputs outside the instance. Verify the instance name in its details, then choose **Destroy**. This deletes the system disk and data disk.
+
+      Open **My instances → Ended** to review its history and final charges. Unused prepaid funds return to your wallet.
+
+      [See the instance lifecycle](/en/guide/instances)
+    </Tab>
+  </Tabs>
+
+  ## How does per-second billing settle?
+
+  <p>Suppose an instance costs <strong>&#36;0.24 per hour</strong> and runs for <strong>15 minutes</strong> after the first prepayment. Here's how the charge settles.</p>
+
+  <div className="nn-home-billing">
+    <div><span>First-hour prepayment</span><strong>&#36;0.24</strong></div>
+    <div><span>Usage · 900 seconds</span><strong>&#36;0.06</strong></div>
+    <div><span>Returned to your wallet</span><strong>&#36;0.18</strong></div>
+  </div>
+
+  <p>If your balance runs out, the instance pauses and keeps its data for <strong>two hours</strong>. Add enough funds for one hour to resume automatically. At the deadline, the instance and its disks are destroyed if the balance still falls short. <a href="/en/guide/billing">See how prepayment, refunds, and resumption work</a>.</p>
+
+  ## Account, assistant, and automation
+
+  <Columns cols={3}>
+    <Card title="Secure your account" icon="key-round" href="/en/guide/security" horizontal className="nn-home-card">
+      Turn on two-step verification, save recovery codes, and manage sessions, SSH keys, and personal API keys.
+    </Card>
+    <Card title="Look things up with NoctNode AI" icon="sparkles" href="/en/guide/assistant" horizontal className="nn-home-card">
+      Look up docs, availability, balance, and instances. Review a confirmation card before the assistant creates or destroys anything.
+    </Card>
+    <Card title="Call the API from scripts" icon="code" href="/en/reference/api" horizontal className="nn-home-card">
+      Query compute, instances, your wallet, and orders with a personal API key. Review authentication and retry examples.
+    </Card>
+  </Columns>
+
+  ## Common questions
+
+  <AccordionGroup>
+    <Accordion title="Why can't I see Create instance in the console?">
+      Instance creation requires instance management permission. If the entry is missing, ask an administrator to check your permissions. If a configuration is sold out, look for another model or region with capacity. [Read the console guide](/en/guide/console)
+    </Accordion>
+    <Accordion title="Can I reuse an SSH command after an instance resumes?">
+      The SSH port may change. Check that the instance is running, then copy the latest address, port, and command from its details. [Troubleshoot SSH](/en/guide/ssh#troubleshoot-a-connection)
+    </Accordion>
+    <Accordion title="Can I use a card, WeChat Pay, or Alipay?">
+      Choose a top-up amount and click **Pay** to see the enabled methods. The wallet uses USD. For CNY payments, check the quote before submitting. [Read about top-ups and payments](/en/guide/billing#add-funds)
+    </Accordion>
+    <Accordion title="How do I sign in if I lost my authenticator?">
+      Choose **Use a recovery code** on the verification screen and enter an unused code. Each code works once. [Read the two-step verification guide](/en/guide/security#turn-on-two-step-verification)
+    </Accordion>
+  </AccordionGroup>
+
+  <div className="nn-home-footer-links">
+    <a href="/en/guide/administration">Administration guide</a>
+    <a href="/en/guide/support">System status and support</a>
+  </div>
+</div>

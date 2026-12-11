@@ -1,0 +1,46 @@
+---
+title: "Status, announcements, and support"
+description: "Check service status and announcements, send feedback, and gather troubleshooting details."
+---
+
+<Columns cols={2}>
+  <Card title="Check service status" icon="activity" href="https://noctnode.com/status">
+    Visit the public status page when you have trouble connecting or accessing a service.
+  </Card>
+  <Card title="Read platform updates" icon="megaphone" href="https://noctnode.com/news">
+    Browse public updates. Check the console bell or the top banner for relevant notices.
+  </Card>
+  <Card title="Contact and feedback" icon="message-circle" href="https://noctnode.com/contact">
+    Send a message on the website or open **Contact & feedback** in the console.
+  </Card>
+  <Card title="Open the console" icon="layout-dashboard" href="https://console.noctnode.com/login?lang=en">
+    Read guides in the Help center and check your recent activity.
+  </Card>
+</Columns>
+
+## Include these details
+
+| Issue | Useful details |
+| --- | --- |
+| Instance creation or connection | Instance ID or name, region, status, time, error text, and request ID. |
+| Payment not credited | Order number, payment method, amount, and payment time. |
+| Sign-in or two-step verification | Sign-in method, the step that failed, browser, and any displayed message. |
+| API or assistant failure | Operation name, error code or request ID, and enough context to reproduce the issue. |
+
+Redact passwords, payment credentials, recovery codes, API keys, and SSH private keys. A request ID helps support locate the problem.
+
+Use the subscription form on the public website to subscribe to platform updates by email.
+
+## Example: report a connection problem
+
+In **Contact and feedback**, describe the context, time, and outcome. Replace these sample details with yours.
+
+> On December 11 at 10:42 (UTC+8), docs-check was running. I copied a fresh SSH command from the instance details and both attempts timed out. The web terminal opened. I've included the region shown on the creation page, the instance ID, and the request ID from the page.
+
+Include steps you tried, such as changing networks, reopening the terminal from the details, or checking the payment order. This helps support distinguish permissions, connectivity, orders, and platform issues.
+
+## Common questions
+
+**What should I redact from a screenshot?** Remove full credentials and unnecessary personal information. Keep the error text, request ID, time, and status where available. Check [system status](https://noctnode.com/status) for known issues.
+
+**Can I report a problem without a request ID?** Yes. Include the page, action, time and time zone, and instance or order ID. Add the original error text if it is available.

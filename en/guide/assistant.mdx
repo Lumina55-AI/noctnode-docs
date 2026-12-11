@@ -1,0 +1,58 @@
+---
+title: "Use NoctNode AI"
+description: "Find docs and billing information or submit compute actions with confirmation cards."
+---
+
+If your account has access to the assistant, select **NoctNode AI** from the sidebar. You can also start a conversation from Home or open the side panel during instance creation. On the creation page, the assistant can use the region and configuration you've selected.
+
+## What to ask
+
+<Columns cols={2}>
+  <Card title="Find instructions" icon="book-open">
+    “How do I install an SSH public key on an instance?”
+  </Card>
+  <Card title="Compare compute and availability" icon="cpu">
+    “Which CPU plans and GPU models are available?”
+  </Card>
+  <Card title="Review instances and charges" icon="server">
+    “List my instances and show the configuration and charges for one.”
+  </Card>
+  <Card title="Review my wallet and activity" icon="wallet">
+    “Show my balance, wallet transactions, recharge orders, or recent activity.”
+  </Card>
+</Columns>
+
+The assistant reads your own data within your current permissions. Expand tool activity to see results and details. You can switch between, create, or delete your own conversations. Saved conversations remain available after a refresh.
+
+## Confirm instance actions
+
+With instance management permission, ask the assistant to prepare a creation or destruction proposal. The action runs after you confirm it.
+
+- **Create**. Review the name, region, hardware, image, disks, hourly rate, and balance needed for the first hour. Then select **Approve creation**. Ask for a fresh proposal if the quote changes.
+- **Destroy**. Review the instance name, region, and target ID, then select **Confirm destruction**. Destruction deletes the instance disks.
+- Expand the completed action to see its original parameters and result. Read any failure details before deciding to retry.
+
+Use **Wallet & billing** to add funds. See [instance management](/en/guide/instances) for available instance actions.
+
+## Check usage
+
+Below the composer, review your remaining messages for the day and the UTC reset time. Availability, models, and limits depend on administrator settings. Verify the proposed quote and configuration before confirming an instance action.
+
+## Example: find compute and prepare a creation card
+
+1. On **Create instance**, pick the region or model you are considering and open the assistant on the right.
+2. Ask, “Find a CPU instance that is available in this region. Compare plans and hourly rates, then prepare a creation card named docs-check for the plan I select.”
+3. Expand the tool result to check availability. Review the name, region, hardware, disks, and costs on the card before approving. Use **My instances** to verify whether the request was accepted and whether the instance eventually started.
+
+To check costs only, ask, “Show the prepaid-through time and settled charges for docs-check.” This lets you compare prepayments with actual settled charges.
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why can't the assistant see a configuration listed in the console?">
+    Check the region, CPU or GPU category, and availability on the creation page. Ask the assistant to look up the category first, then narrow it by region or model. If they still differ, expand the tool result and include the time and configuration when reporting it.
+  </Accordion>
+  <Accordion title="What can I do if an approved card fails?">
+    Expand the recorded action and check whether the balance, capacity, or configuration changed. Verify you did not create a duplicate instance, address the error, then ask the assistant for a fresh card.
+  </Accordion>
+</AccordionGroup>

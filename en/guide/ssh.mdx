@@ -1,0 +1,79 @@
+---
+title: "SSH and web terminal"
+description: "Access a running instance, install SSH public keys, and troubleshoot connections."
+---
+
+## Connect over SSH
+
+Open a running instance under **My instances**. When its connection is ready, the details show the host, port, username `work`, and the instance password.
+
+Copy the console command. Replace the example port and IP address below with the ones in your instance details.
+
+```bash
+ssh -p 2222 work@203.0.113.10
+```
+
+Verify the host fingerprint on your first connection. Investigate an unexpected change to the fingerprint of the same instance. Sign in with its password or the private key that matches an installed public key. Use `sudo` inside the instance for tasks requiring elevated privileges.
+
+## Use an SSH public key
+
+<Steps>
+  <Step title="Save the public key">
+    Prepare a key pair on your device. In **Keys → SSH public keys**, add the public key beginning with a key type such as `ssh-ed25519`.
+  </Step>
+  <Step title="Install it on the instance">
+    Select a key at creation or click **Add public key** in the details of a running instance. If you paste a new public key, the console also saves it to your key list.
+  </Step>
+  <Step title="Sign in with the private key">
+    Once the public key is ready, let your SSH client use the matching private key. Use `-i` to select a local key file if needed. Keep the private key on your device.
+  </Step>
+</Steps>
+
+Removing a key in the instance details affects that instance only. Revoking a saved key in **Keys** removes its platform-managed installations on running instances. Manage keys you add directly to `authorized_keys` inside the instance.
+
+## Use the web terminal
+
+Click **Web terminal** in the instance details to enter the same `work` environment using your browser session. The terminal disconnects after inactivity or when the session becomes invalid. Closing the tab ends that terminal connection.
+
+## Troubleshoot a connection
+
+- Check that the instance is **Running** and the connection details are ready.
+- Copy the current host and port. An SSH port can change when an instance resumes after insufficient funds.
+- Confirm that your SSH client uses the intended private key, or verify the password for this instance.
+- If the web terminal fails, check that you're still signed in and try reconnecting. [Get support](/en/guide/support)
+
+## Example: connect with your own key
+
+If you already have a usable SSH key pair, use its public key. This example uses a new filename to avoid overwriting an existing key.
+
+```bash
+mkdir -p "$HOME/.ssh"
+ssh-keygen -t ed25519 -f "$HOME/.ssh/noctnode_ed25519" -C noctnode
+cat "$HOME/.ssh/noctnode_ed25519.pub"
+```
+
+Save the output under **Keys → SSH keys**, then add the public key from the instance details. After it has synced, connect from your device with the matching private key. Replace the example host and port with the values in the instance details.
+
+```bash
+ssh -o IdentitiesOnly=yes -i "$HOME/.ssh/noctnode_ed25519" \
+  -p 2222 work@203.0.113.10
+```
+
+## Example: bring an output file back to your device
+
+If `/home/work/hello.txt` exists on the instance, this command saves it in the current directory of your device. Choose a local filename you can write to. The redirect overwrites a file with the same name.
+
+```bash
+ssh -p 2222 work@203.0.113.10 'cat /home/work/hello.txt' > ./hello.txt && cat ./hello.txt
+```
+
+Add the `-i` option as above if you need to select a local key. Verify that your backup is outside the instance and opens before destroying the instance.
+
+## Common questions
+
+| Message or symptom | What to check |
+| --- | --- |
+| `Permission denied` | Check the username `work`. Use the instance password, or verify that the public key is installed and that your client is using the matching private key. Use `IdentitiesOnly=yes` to select the identity explicitly when multiple keys are loaded. |
+| `Connection refused` or a timeout | Copy the current host and port again and verify that the instance is running with connection details ready. The port may change after resumption. You can also try a network that allows outbound SSH. |
+| The client reports a changed host fingerprint | Confirm whether you are connecting to a different instance. If it is the same instance and you cannot explain the change, verify it with support before continuing. |
+| SSH works but the web terminal won't open | Confirm the browser is still signed in and reopen the terminal from the instance details. If it fails again, include the request ID, browser, and time when you [contact support](/en/guide/support). |

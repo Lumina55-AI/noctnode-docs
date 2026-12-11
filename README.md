@@ -1,55 +1,19 @@
-# Mintlify Starter Kit
+# NoctNode documentation / 星夜算力文档
 
-Use the starter kit to get your docs deployed and ready to customize.
+Bilingual documentation for NoctNode accounts, CPU and GPU instances, SSH, billing, the AI assistant, administration, and the public API. This repository is the source for the public Mintlify site.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+星夜算力的公开中英文文档，包括账号安全、CPU 与 GPU 实例、SSH、计费、AI 助手、平台管理和 API。
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+## Local preview / 本地预览
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+Run these commands from the directory that contains `docs.json`:
 
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
-
-```bash
-npx skills add https://mintlify.com/docs
+```sh
+npx mint@latest dev
+npx mint@latest validate
+npx mint@latest broken-links
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
+Chinese pages use the root locale. Keep English counterparts under `en/` with matching paths. New pages should be listed under the corresponding language groups in `docs.json`.
 
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
-```
-
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+中文页面放在根语言目录，英文版本在 `en/` 下使用相同的路径。新增页面时，同时更新 `docs.json` 里的两种语言导航。
