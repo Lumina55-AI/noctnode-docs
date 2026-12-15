@@ -52,8 +52,8 @@ With the official skill installed, the local helper supports:
 | Action | Description | Explicit approval required |
 | --- | --- | --- |
 | Status and balance | Verify the current authorization and check your USD wallet balance (read-only). | No |
-| Catalog and instances | List regions, CPU plans, GPU models, live capacity, your instances, instance details, and segmented charges available to your account. | No |
-| Quote | Generate a full quote for a CPU plan or GPU model, count, and optional extra disk without charging or reserving capacity. | No |
+| Catalog and instances | List regions, CPU plans, GPU plans, live capacity, your instances, instance details, and segmented charges available to your account. | No |
+| Quote | Generate a full quote for a CPU plan or GPU plan, count, and optional extra disk without charging or reserving capacity. | No |
 | Create instance | Submit a confirmed quote to create a paid instance after reviewing specs, image, disk, hourly USD rate, first-hour prepayment, and automatic renewal. | **Yes (every time)** |
 | Destroy instance | Permanently delete a specific instance and its data after confirming the exact instance name, full ID, and data-loss warning. | **Yes (separately)** |
 | Forget local record | `forget` removes only the local copy in your system credential store; it does not revoke the platform key or stop instances. | — |
@@ -81,7 +81,7 @@ To disconnect a device:
   <Accordion title="What if the short code says invalid, used, or expired?">
     Each 8-character code is valid for 10 minutes and can be submitted once. Return to your agent for the latest code or start a fresh connection request. Never paste a code into a URL or approve a code sent by someone else.
   </Accordion>
-  <Accordion title="Why does checking balance return 403 or hide some GPU models?">
+  <Accordion title="Why does checking balance return 403 or hide some GPU plans?">
     Verify that your account has wallet or compute access for those offerings. If permissions were added after an older key was issued, revoke the old key and reconnect.
   </Accordion>
   <Accordion title="What if the network drops while claiming the key?">

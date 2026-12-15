@@ -25,7 +25,7 @@ Paths below are relative to `/api/v1`:
 | --- | --- |
 | Account and preferences | `GET /me` for profile and effective permissions; `PATCH /me` to update editable profile fields and preferences (login email cannot be changed). |
 | SSH public keys | `GET /ssh-keys` list, `POST /ssh-keys` register, `DELETE /ssh-keys/{id}` revoke. |
-| Compute catalog and quotes | `GET /compute/catalog` for available regions, GPU models, CPU plans, and instance quota; `POST /compute/quote` to validate specs and return a live quote with `quote_revision` and `idempotency_key`. |
+| Compute catalog and quotes | `GET /compute/catalog` for available regions, GPU plans, CPU plans, and instance quota; `POST /compute/quote` to validate specs and return a live quote with `quote_revision` and `idempotency_key`. |
 | Compute instances | `GET /instances` list (`status`, `limit`, `offset`), `POST /instances` create, `GET /instances/{id}` details and SSH credentials, `DELETE /instances/{id}` destroy. |
 | Instance charges and keys | `GET /instances/{id}/charges` segmented prepayments and settlements; `POST /instances/{id}/ssh-keys` install keys, `DELETE /instances/{id}/ssh-keys/{key_id}` remove a key. |
 | Wallet and saved cards | `GET /me/wallet` USD balance, `GET /me/wallet/transactions` ledger, `GET /me/payment-methods` saved Stripe cards. |
@@ -80,9 +80,10 @@ curl --fail-with-body -sS \
 Key fields in the catalog response:
 
 - `regions[]` lists regions available to your account. For CPU, pick an ID from top-level `cpu[]` where the region has `cpu: true` and the plan ID is not in `sold_out_plan_ids`.
-- For GPU, match a top-level `gpu[]` ID against `gpu_model_id` in the region's `gpu[]` array:
-  - `available_gpu_count` is the largest card count one node can currently accommodate.
-  - `options_by_gpu_count[count - 1]` lists valid hardware options for `count` GPUs (each with `cpu_cores`, `cpu_shared`, `memory_mib`, and `max_extra_disk_gib`); choose the first option whose `max_extra_disk_gib` covers your requested expansion.
+- Each entry in `gpu[]` is a plan. Several plans can share the same GPU model. Compare `cpu_cores_per_gpu`, `memory_mib_per_gpu`, `cpu_shared`, and `hourly_price_per_gpu_usd` before choosing a plan.
+- Match the plan's `id` to `regions[].gpu[].gpu_plan_id` in the selected region. Send that ID as `gpu_plan_id` when requesting a quote and creating the instance.
+  - `available_gpu_count` is the largest number of GPUs a single node can currently provide for this plan. A value of 0 means the plan is sold out in this region.
+  - `max_extra_disk_gib_by_gpu_count[count - 1]` is the extra disk limit in GiB for `count` GPUs. For two GPUs, check the second value. Request 30 GiB only if that value is at least 30.
 - `instances.open` and `instances.limit` report your active instance quota.
 - `GET /me/wallet` returns `balance_usd` as a decimal string — compare using decimal arithmetic rather than floats.
 
@@ -105,7 +106,7 @@ Save one of the payloads below as `quote.json`, replacing the example UUIDs with
     {
       "name": "training-01",
       "region_id": "11111111-1111-4111-8111-111111111111",
-      "gpu_model_id": "33333333-3333-4333-8333-333333333333",
+      "gpu_plan_id": "33333333-3333-4333-8333-333333333333",
       "gpu_count": 2,
       "extra_disk_gib": 30
     }

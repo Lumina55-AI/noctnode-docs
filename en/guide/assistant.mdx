@@ -11,7 +11,7 @@ description: "Query documentation, live capacity, and billing inside the Console
 | --- | --- |
 | Console home | Send your first question directly from the home composer to jump straight into **NoctNode AI** with streaming output. |
 | **NoctNode AI** in the sidebar | Dedicated workspace: blank chats open with a centered welcome composer and quick starter prompts; the resizable left sidebar lets you search, start, switch, and delete saved conversations. |
-| **Create instance** right-hand panel | Open the assistant beside the deployment form (drag the center divider on wide screens; swipe between form and chat on narrow screens). Messages automatically include your currently selected region, GPU model, card count, extra disk, or CPU tier, and closing/reopening preserves your current draft and thread. |
+| **Create instance** right-hand panel | Open the assistant beside the deployment form (drag the center divider on wide screens; swipe between form and chat on narrow screens). Messages automatically include your currently selected region, GPU plan, card count, extra disk, or CPU tier, and closing/reopening preserves your current draft and thread. |
 
 Conversations, time to first response, and completed tool results are saved on the server and remain available after a page refresh.
 
@@ -24,7 +24,7 @@ NoctNode AI strictly respects your account permissions and available compute cat
     Look up Console, SSH, billing, and API guides with clickable source links.
   </Card>
   <Card title="Check live compute catalog" icon="cpu">
-    Inspect CPU plans, GPU models, selectable card counts, and live stock available to your account.
+    Inspect CPU plans, GPU plans, selectable card counts, and live stock available to your account.
   </Card>
   <Card title="Inspect instances and charges" icon="server">
     List your instances, inspect individual configurations and statuses, and review prepaid and settled segments.
@@ -55,7 +55,7 @@ Below the composer, you can see your remaining daily messages, daily allowance, 
 
 ## Example: prepare a creation card on the deployment page
 
-1. Open **Create instance**, pick a region or model you are considering, and open **NoctNode AI** on the right.
+1. Open **Create instance**, pick a region or plan you are considering, and open **NoctNode AI** on the right.
 2. Ask: “Find an in-stock CPU plan in this region, compare hourly prices, and prepare a creation card named `docs-check` for the best fit.”
 3. Expand the tool calls to verify live capacity. When the approval card appears, verify name, region, disks, image, hourly rate, and first-hour balance requirement, then click **Approve creation**.
 4. Once running, ask “Check `paid_until` and settled spend for `docs-check`” or view full SSH details in **My instances**.
@@ -63,7 +63,7 @@ Below the composer, you can see your remaining daily messages, daily allowance, 
 ## Common questions
 
 <AccordionGroup>
-  <Accordion title="Why can I see a GPU model in the form, but the assistant didn't list it?">
+  <Accordion title="Why can I see a GPU plan in the form, but the assistant didn't list it?">
     Both the form and assistant share the same live catalog and stock. Confirm your selected region, CPU/GPU category, and stock, then ask the assistant to query by category first. If results still differ, expand the tool output and [contact support](/en/guide/support) along with the timestamp.
   </Accordion>
   <Accordion title="What should I do if an approved card fails?">
