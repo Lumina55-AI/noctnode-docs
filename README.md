@@ -1,8 +1,8 @@
 # NoctNode documentation / 星夜算力文档
 
-Bilingual documentation for NoctNode accounts, CPU and GPU instances, SSH, billing, the AI assistant, administration, and the public API. This repository is the source for the public Mintlify site.
+Bilingual documentation for NoctNode accounts, CPU and GPU instances, SSH, billing, the AI assistant, local AI agents, and the public API. This repository is the source for the public Mintlify site.
 
-星夜算力的公开中英文文档，包括账号安全、CPU 与 GPU 实例、SSH、计费、AI 助手、平台管理和 API。
+星夜算力的公开中英文文档，包括账号安全、CPU 与 GPU 实例、SSH、计费、NoctNode AI、本机 AI Agent 接入与公开 API。
 
 ## Local preview / 本地预览
 

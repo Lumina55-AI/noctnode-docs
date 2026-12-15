@@ -1,62 +1,75 @@
 ---
 title: "Account and security"
-description: "Manage passwords, Google sign-in, two-step verification, sessions, and access keys."
+description: "Manage sign-in methods, two-factor authentication, active sessions, scoped API keys, AI agent access, and activity logs."
 ---
 
-## Sign-in and recovery
+## Sign-in methods and password recovery
 
-- Use your sign-in email and password. If you forget your password, open **Forgot password** on the sign-in page and follow the emailed link. Sign in again after submitting the new password.
-- Where Google sign-in is enabled, link it in **Settings → Google account**. Sign in again before authorizing the link. Accounts with the same email require explicit linking.
-- Unlinking Google requires your current password. If you use only Google, set a local password through password recovery first.
+- **Email and password**: Sign in with your registered login email and password. Select **Forgot password** on the sign-in page to receive a one-time reset link; setting a new password revokes existing sessions so you sign in fresh.
+- **Google sign-in and linking**: When enabled, new email addresses can sign up directly with Google. Existing accounts with the same email must sign in first and link Google manually under **Settings → Google account** (linking requires a fresh sign-in session within the last **10 minutes**).
+- **Unlinking Google**: Unlinking requires verifying your local password and revokes all active credentials. Accounts created solely via Google can set a local password through password recovery first.
 
-## Turn on two-step verification
+## Enable two-factor authentication (2FA)
 
-Every account can enable it from **Settings → Two-step verification**. It is off by default.
+Every account can enable 2FA under **Settings → Two-factor authentication** (disabled by default). Changing 2FA settings may require recent re-authentication.
 
 <Steps>
-  <Step title="Set up an authenticator">
-    Start the setup wizard and scan the QR code with an authenticator app, or enter the setup key manually.
+  <Step title="Set up an authenticator app">
+    Open **Settings → Two-factor authentication**, start setup, and scan the QR code or enter the setup key in your authenticator app.
   </Step>
-  <Step title="Enter a verification code">
-    Enter the six-digit code from your app. Once enabled, both password and Google sign-in require the second step, and your other browser sessions are signed out.
+  <Step title="Verify a 6-digit code">
+    Enter the 6-digit code to enable 2FA. Both password and Google sign-ins now require a second factor, and other browser sessions are signed out automatically.
   </Step>
-  <Step title="Save your recovery codes">
-    Save the one-time recovery codes shown at the end of setup. You see the codes only when they are issued.
+  <Step title="Store recovery codes offline">
+    Save the one-time recovery codes shown on completion (displayed in full only once). Generating new recovery codes invalidates all previous codes immediately.
   </Step>
 </Steps>
 
-If your authenticator is unavailable, select **Use a recovery code** on the verification page and enter an unused code. Each code works once. Generating a fresh set immediately invalidates the old codes. Changing two-step settings may require signing in again. Resetting your password still requires the enabled second step on your next sign-in.
+If your authenticator is unavailable, choose **Use a recovery code** on the verification screen (each code works once). Resetting your password still requires completing 2FA on your next sign-in.
 
 <Warning>
-If you lose both your authenticator and all recovery codes, you cannot regain access on your own. Store the codes somewhere secure that you can access separately.
+  If you lose both your authenticator device and all recovery codes, self-service sign-in is not possible. Store recovery codes securely offline.
 </Warning>
 
-## Manage sessions and keys
+## Sessions, API keys, and SSH public keys
 
-| Credential | Where to manage it | Purpose |
+| Credential | Where to manage | Scope and security rules |
 | --- | --- | --- |
-| Browser session | **Settings** | Review sessions and revoke any you no longer use. Signing out ends the current session. |
-| Personal API key | **Keys → API keys** | Grant a script the permissions and lifetime it needs. The full key appears only at creation. Revoke it whenever needed. |
-| SSH public key | **Keys → SSH public keys** | Save a public key to install on selected instances. Keep the corresponding private key on your device. |
+| Sign-in sessions | **Settings** | Review active sessions and revoke unused devices; signing out ends the current session. |
+| Personal API keys | **Keys → API keys** | Issue least-privilege keys with a chosen lifetime for scripts or CI; the full key is shown once at creation and can be revoked anytime. |
+| Local AI agent keys | **Keys → API keys** | Keys issued via browser short-code authorization appear as `Agent · <client> · <request ID prefix>` with a 7-day lifetime and can be revoked anytime. [See agent setup](/en/guide/agents) |
+| SSH public keys | **Keys → SSH public keys** | Register OpenSSH public keys (Ed25519 / RSA ≥ 2048-bit / ECDSA) while keeping private keys local; revoking removes the key from running instances. |
 
-See the [API reference](/en/reference/api) and [SSH access](/en/guide/ssh) for examples.
+### Categorized API key permissions and details
 
-## Example: give a local script its own key
+- **Categorized permission picker**: When creating an API key, permissions are grouped by category (Account & security, Billing & payments, Compute instances, and more) with search, select-all / clear-selection, and per-category bulk toggles. Only permissions your account currently holds are listed, and **API key management is always excluded** (API keys cannot create or revoke other keys). Effective access is always the intersection of the key's chosen permissions and your account's current permissions.
+- **Status filter and details**: Filter keys by **Active** or **Inactive** (revoked and expired). Select a key name or **Details** to inspect its status, copyable prefix, creation/expiry/revocation timestamps, and full permission list, or revoke it directly. Full key secrets are never shown again.
+- **SSH public key details**: Select a key name or **Details** to view and copy its algorithm, fingerprint, and full public key, or revoke it directly.
+
+See the [API reference](/en/reference/api) and [SSH and web terminal](/en/guide/ssh) for usage details.
+
+## Review your activity log
+
+Open **Activity** in the sidebar to paginate through your own sign-ins, key updates, top-ups, and instance lifecycle actions. Each entry records the action, outcome, timestamp, request ID, source IP, and estimated country/region flag (unrecognized addresses are labeled accurately).
+
+## Example: create a least-privilege API key for a script
 
 <Steps>
-  <Step title="Select only the permissions you need">
-    Open **Keys → API keys → Create API key**. Use a recognizable name such as `wallet-report`. A script that only checks balance or transactions needs `wallet:read`.
+  <Step title="Select only required permissions">
+    Open **Keys → API keys → Create API key** and give it a clear name such as `wallet-report`. A script that only reads balances and ledger entries needs only `wallet:read`.
   </Step>
-  <Step title="Save and test the key">
-    Choose an expiry, create the key, and store the one-time value in your local secret store. Use it to call the [wallet endpoint](/en/reference/api) and verify the account and access.
+  <Step title="Store and verify">
+    Pick an expiry, submit, save the one-time full key in your local credential store, and verify it against the [wallet endpoint](/en/reference/api).
   </Step>
-  <Step title="Revoke unused keys">
-    Find the old key in **API keys** and revoke it. If the script still needs access, switch it to a fresh key and verify it before revoking the old one. If you suspect a leak, revoke the exposed key immediately.
+  <Step title="Rotate and revoke">
+    When rotating keys, create and verify the replacement before revoking the old key. If you suspect exposure, revoke immediately, audit **Activity**, and check **My instances** if the key had compute permissions.
   </Step>
 </Steps>
 
 ## Common questions
 
-**Can I enable two-step verification if I sign in with Google?** Yes. Once you enable it in account settings, Google login also requires the second step. Keep the one-time recovery codes in case you replace your phone or authenticator.
+**Can I enable 2FA if I only sign in with Google?** Yes. Once enabled in **Settings**, Google sign-in also requires your second factor. Save your recovery codes offline.
 
-**What happens when I remove an SSH public key from the console?** The platform removes its installation from running instances. To remove it from just one instance, use that instance's details. Manage keys you installed manually inside the instance.
+**Does revoking an API key or AI agent key stop running instances?** No. Revoking blocks future API requests immediately, while running instances keep accruing charges and installed SSH keys remain intact. Review **My instances** and **Keys → SSH public keys** separately.
+
+**What happens when I revoke an SSH public key in the Console?** NoctNode removes it from all of your running instances. To remove access from a single instance only, remove the key inside that instance's details page.

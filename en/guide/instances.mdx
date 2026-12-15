@@ -1,57 +1,74 @@
 ---
 title: "Create and manage instances"
-description: "Create, connect to, use, and destroy CPU or GPU instances."
+description: "Deploy CPU or GPU instances in three steps, track statuses and quotas, handle low-balance retention, and destroy cleanly."
 ---
 
-## Before you create an instance
+## Deploy an instance
 
-In **Create instance**, select an available configuration and region. Review the name, resources, image, disks, and total hourly rate. Your wallet must cover one hour at that rate. [Choose compute](/en/guide/environments)
+Open **Create instance** and complete the three-step wizard. Your USD wallet must hold at least **1 hour** of credit for the chosen configuration, and your active instances must be below your account quota. [Compare compute configurations](/en/guide/environments)
 
-For key-based access, select a saved public key or paste a new one during creation. For password access, find the instance-specific password after it is ready.
+1. **Choose a spec**: Select **GPU instances** or **CPU instances** and pick an in-stock model or tier.
+2. **Configure your instance**: Enter an instance name (up to 64 characters; hyphens work well, or click **Generate name**), choose an available region, GPU count, and optional extra data disk, and review the preinstalled environment, disks, and hourly rate.
+3. **Sign-in method**: Select **Set up an SSH key** (choose saved keys or paste a new key, which is also saved to **Keys**), or select **Skip** to use a platform-generated password for user `work`, then click **Create now**.
 
-## Use an instance and check its status
+<Check>
+  With **NoctNode AI** enabled, open the assistant on the right side of the creation page (drag the divider on wide screens to resize). It automatically receives your selected region, GPU model, card count, extra disk, or CPU tier so you can compare options or generate a [creation approval card](/en/guide/assistant#approve-instance-actions-in-chat).
+</Check>
 
-| Stage | What you can do in the console |
+## Monitor statuses and filters
+
+In **My instances**, filter by **Active**, **In progress**, or **Ended**. Whenever any instance is in a transitional state (provisioning, suspending, resuming, or destroying), the list auto-syncs every **5 seconds**.
+
+| Status | Meaning and available actions |
 | --- | --- |
-| Provisioning | Monitor progress in the instance details. The host, port, and sign-in options appear when the connection is ready. |
-| Running | Open SSH or the web terminal. Review charges, prepaid time, and installed public keys. |
-| Retention after insufficient funds | Check the retention deadline and replenish your wallet. Access resumes automatically once you meet the restart threshold. |
-| Ended | Open **My instances → Ended** to see history and the final charges. |
+| Waiting / Provisioning | The platform is allocating resources and starting the container. Connection details usually appear within a minute. |
+| Running | Instance is active and billing per second. Copy the SSH command, reveal/hide the instance password, add or remove SSH keys (up to 10 per instance), launch the **Web terminal**, and inspect **Spent** and prepaid expiry. |
+| Suspending / Suspended for low balance | When prepaid time runs out without enough balance to renew, SSH and web terminal disconnect and disks are retained free for **2 hours**. Topping up 1 hour of credit resumes the instance automatically. |
+| Resuming | Balance has been topped up and the instance is coming back online. Use the updated SSH host and port shown once running. |
+| Destroying / Destroyed | Resources are released and final per-second settlement runs. Check **Ended** for the end reason, runtime, and full charge history. |
+| Failed | Delivery did not complete and no runtime charges were incurred; the details page lists the failure reason. |
 
 <Columns cols={2}>
-  <Card title="Connect to your instance" icon="terminal" href="/en/guide/ssh">Copy its SSH command or open the web terminal.</Card>
-  <Card title="Recover an unpaid instance" icon="clock" href="/en/guide/billing#retention-and-resumption">See how top-ups and resumption work during the two-hour window.</Card>
+  <Card title="Connect via SSH or web terminal" icon="terminal" href="/en/guide/ssh">Manage SSH keys, password login, and connection troubleshooting.</Card>
+  <Card title="Low-balance retention and billing" icon="clock" href="/en/guide/billing#low-balance-retention-and-recovery">Review the 2-hour grace window, auto-recovery, and refunds.</Card>
 </Columns>
 
 ## Destroy an instance
 
-Verify the target, then choose **Destroy** and confirm. Destruction stops the instance and removes its system and data disks. NoctNode settles actual running seconds and returns unused prepayment to your wallet after the instance ends.
+Once your data is backed up, open **Instance details**, confirm the instance name and ID, select **Destroy**, and confirm. Destroying permanently deletes the container, system disk, and `/home/work` data disk, settles runtime to the exact second, and refunds unused prepaid credit to your wallet.
 
 <Warning>
-Closing SSH or the web terminal leaves a running instance billable. The console offers destruction and has no manual stop control. Back up anything you need to retain outside the instance before destroying it.
+  NoctNode does not offer a manual stop or pause button. Closing SSH, leaving the web terminal, signing out of the browser, or revoking an API/agent key does not stop billing. Always back up data and destroy instances when finished.
 </Warning>
 
-## Example: create an instance and take the results with you
+### Impact of account access changes on existing instances
+
+If your account's eligibility for a region or configuration changes later, only new deployments are affected. **Existing instances continue running, billing, and settling normally**, and you can still inspect, connect to, audit charges for, and destroy them.
+
+## Example: deploy, run, and clean up
 
 <Steps>
-  <Step title="Give the instance a recognizable name">
-    Open **Create instance**, choose a configuration and region, and use a name such as `experiment-01`. Review the image, disks, hourly rate, and public key before submitting. If the result is unclear, look for that name under **My instances** before submitting again.
+  <Step title="Launch a clearly named instance">
+    Open **Create instance**, pick a configuration and region, and name it `experiment-01`. Verify the image, disks, hourly rate, and sign-in method, then submit once. If a network timeout leaves the outcome unclear, check **My instances** before retrying.
   </Step>
-  <Step title="Wait for the connection and write to the data disk">
-    Check the state in the instance details. When it is running and the connection details are ready, open the web terminal or copy the SSH command. Put outputs you need to take with you under `/home/work` and check the free space before starting the job.
+  <Step title="Verify access and write to the data disk">
+    Wait until status is **Running** and SSH details appear. Connect over SSH or the **Web terminal**, save outputs under `/home/work`, and check `df -h /home/work` before large runs.
   </Step>
-  <Step title="Back up, destroy, and check the charge">
-    Copy the output outside the instance and verify that the backup opens. Check the name once more in the details and select **Destroy**. After the instance appears under **Ended**, review its charge details and wallet refunds.
+  <Step title="Back up, destroy, and verify settlement">
+    Copy results off the instance and verify your backup opens cleanly. Return to **Instance details**, confirm the name, and click **Destroy**. Once **Ended**, review **Charges** and the refund in **Wallet ledger**.
   </Step>
 </Steps>
 
 ## Common questions
 
 <AccordionGroup>
-  <Accordion title="Why is the instance running without an SSH address?">
-    Connection details may still be getting ready. Reopen the details and wait for a host and port. If access remains unavailable, include the state and request ID when you [contact support](/en/guide/support).
+  <Accordion title="My instance is Running, but no SSH host appears yet">
+    SSH address and password preparation can take a few seconds to a minute after container start. Wait for auto-refresh or reopen details; if it stays empty, note the instance ID, status, and request ID and [contact support](/en/guide/support).
   </Accordion>
-  <Accordion title="Why is my instance still listed after I closed SSH or refreshed the page?">
-    Closing the client ends your connection. The instance continues to run and bill. After finishing your work, back it up and destroy the instance from its details.
+  <Accordion title="Why did creation fail with an active instance limit error?">
+    Each account has an active instance quota (`open / limit` shown on the creation page). Destroy an idle instance in **My instances** to free a slot, then try again.
+  </Accordion>
+  <Accordion title="Will my running jobs survive a low-balance suspension and resume?">
+    Detached background jobs can continue after automatic recovery, while foreground terminal sessions may exit. Copy the latest SSH host and port from **Instance details** once the instance returns to **Running**.
   </Accordion>
 </AccordionGroup>

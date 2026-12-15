@@ -1,58 +1,75 @@
 ---
 title: "Use NoctNode AI"
-description: "Find docs and billing information or submit compute actions with confirmation cards."
+description: "Query documentation, live capacity, and billing inside the Console, and approve instance creation or destruction cards."
 ---
 
-If your account has access to the assistant, select **NoctNode AI** from the sidebar. You can also start a conversation from Home or open the side panel during instance creation. On the creation page, the assistant can use the region and configuration you've selected.
+**NoctNode AI** is the built-in personal assistant inside the Console (available when assistant access is enabled for your account). It runs in your Console browser session; if you want to connect local terminal or editor agents such as Claude Code, Cursor, Codex, or Pi, see [Connect AI agents](/en/guide/agents).
 
-## What to ask
+## Three entry points
+
+| Entry point | How it behaves |
+| --- | --- |
+| Console home | Send your first question directly from the home composer to jump straight into **NoctNode AI** with streaming output. |
+| **NoctNode AI** in the sidebar | Dedicated workspace: blank chats open with a centered welcome composer and quick starter prompts; the resizable left sidebar lets you search, start, switch, and delete saved conversations. |
+| **Create instance** right-hand panel | Open the assistant beside the deployment form (drag the center divider on wide screens; swipe between form and chat on narrow screens). Messages automatically include your currently selected region, GPU model, card count, extra disk, or CPU tier, and closing/reopening preserves your current draft and thread. |
+
+Conversations, time to first response, and completed tool results are saved on the server and remain available after a page refresh.
+
+## Read-only tools and transparent results
+
+NoctNode AI strictly respects your account permissions and available compute catalog when calling its built-in read-only tools:
 
 <Columns cols={2}>
-  <Card title="Find instructions" icon="book-open">
-    “How do I install an SSH public key on an instance?”
+  <Card title="Search NoctNode documentation" icon="book-open">
+    Look up Console, SSH, billing, and API guides with clickable source links.
   </Card>
-  <Card title="Compare compute and availability" icon="cpu">
-    “Which CPU plans and GPU models are available?”
+  <Card title="Check live compute catalog" icon="cpu">
+    Inspect CPU plans, GPU models, selectable card counts, and live stock available to your account.
   </Card>
-  <Card title="Review instances and charges" icon="server">
-    “List my instances and show the configuration and charges for one.”
+  <Card title="Inspect instances and charges" icon="server">
+    List your instances, inspect individual configurations and statuses, and review prepaid and settled segments.
   </Card>
-  <Card title="Review my wallet and activity" icon="wallet">
-    “Show my balance, wallet transactions, recharge orders, or recent activity.”
+  <Card title="Check wallet, recharges, and activity" icon="wallet">
+    Check your current USD balance, wallet ledger, recharge orders, and personal activity logs.
   </Card>
 </Columns>
 
-The assistant reads your own data within your current permissions. Expand tool activity to see results and details. You can switch between, create, or delete your own conversations. Saved conversations remain available after a refresh.
+Expand **View thinking process** or **Tool calls** in any message to inspect summaries and **View raw data** (preserved across refreshes), or copy code snippets and full answers with one click.
 
-## Confirm instance actions
+## Approve instance actions in chat
 
-With instance management permission, ask the assistant to prepare a creation or destruction proposal. The action runs after you confirm it.
+When your account has instance permissions, you can ask NoctNode AI to prepare creation or destruction proposals. The assistant **never deploys or deletes an instance without your explicit click** inside an approval card:
 
-- **Create**. Review the name, region, hardware, image, disks, hourly rate, and balance needed for the first hour. Then select **Approve creation**. Ask for a fresh proposal if the quote changes.
-- **Destroy**. Review the instance name, region, and target ID, then select **Confirm destruction**. Destruction deletes the instance disks.
-- Expand the completed action to see its original parameters and result. Read any failure details before deciding to retry.
+- **Creation approval card**: Displays instance name, region, hardware specs (per-card VRAM plus total instance CPU and RAM), system/data disk, bound image, hourly USD rate, and balance required for the first hour. Review everything and click **Approve creation** to deploy with a platform-generated password. If pricing, stock, or account access changes before submission, ask the assistant to prepare a fresh card.
+- **Destruction warning card**: Red warning card displaying instance name, region, instance ID prefix, and a permanent data-loss warning. Review carefully and click **Destroy** inside the card; NoctNode settles to the exact termination second and refunds unused credit.
+- **Stop / shut down clarification**: NoctNode has no manual pause or stop state. If you ask to "stop" or "shut down" an instance, the assistant confirms first whether you intend permanent destruction.
+- **Audit trail in chat**: After confirmation, the card collapses into an expandable record storing original parameters and execution outcomes across page refreshes.
 
-Use **Wallet & billing** to add funds. See [instance management](/en/guide/instances) for available instance actions.
+<Note>
+  Wallet top-ups and saved payment cards are handled in **Wallet & Billing**; NoctNode AI does not initiate payment charges directly.
+</Note>
 
-## Check usage
+## Message allowance and reset time
 
-Below the composer, review your remaining messages for the day and the UTC reset time. Availability, models, and limits depend on administrator settings. Verify the proposed quote and configuration before confirming an instance action.
+Below the composer, you can see your remaining daily messages, daily allowance, and the **reset time in your browser's local time zone** (refreshed automatically after sending). Per-minute rate, length, and concurrency limits also apply.
 
-## Example: find compute and prepare a creation card
+## Example: prepare a creation card on the deployment page
 
-1. On **Create instance**, pick the region or model you are considering and open the assistant on the right.
-2. Ask, “Find a CPU instance that is available in this region. Compare plans and hourly rates, then prepare a creation card named docs-check for the plan I select.”
-3. Expand the tool result to check availability. Review the name, region, hardware, disks, and costs on the card before approving. Use **My instances** to verify whether the request was accepted and whether the instance eventually started.
-
-To check costs only, ask, “Show the prepaid-through time and settled charges for docs-check.” This lets you compare prepayments with actual settled charges.
+1. Open **Create instance**, pick a region or model you are considering, and open **NoctNode AI** on the right.
+2. Ask: “Find an in-stock CPU plan in this region, compare hourly prices, and prepare a creation card named `docs-check` for the best fit.”
+3. Expand the tool calls to verify live capacity. When the approval card appears, verify name, region, disks, image, hourly rate, and first-hour balance requirement, then click **Approve creation**.
+4. Once running, ask “Check `paid_until` and settled spend for `docs-check`” or view full SSH details in **My instances**.
 
 ## Common questions
 
 <AccordionGroup>
-  <Accordion title="Why can't the assistant see a configuration listed in the console?">
-    Check the region, CPU or GPU category, and availability on the creation page. Ask the assistant to look up the category first, then narrow it by region or model. If they still differ, expand the tool result and include the time and configuration when reporting it.
+  <Accordion title="Why can I see a GPU model in the form, but the assistant didn't list it?">
+    Both the form and assistant share the same live catalog and stock. Confirm your selected region, CPU/GPU category, and stock, then ask the assistant to query by category first. If results still differ, expand the tool output and [contact support](/en/guide/support) along with the timestamp.
   </Accordion>
-  <Accordion title="What can I do if an approved card fails?">
-    Expand the recorded action and check whether the balance, capacity, or configuration changed. Verify you did not create a duplicate instance, address the error, then ask the assistant for a fresh card.
+  <Accordion title="What should I do if an approved card fails?">
+    Expand the collapsed action record to see whether the cause was low balance, sold-out stock, a quote change, or account access. Check **My instances** to confirm no duplicate deployment was created, resolve the issue, and ask the assistant for a new card.
+  </Accordion>
+  <Accordion title="Why don't I see the assistant composer, or why does it say the service is busy?">
+    If assistant chat is not enabled for your account, Home notes that chat is unavailable while keeping your shortcut cards accessible. “The service is busy” indicates temporary capacity constraints or unavailability — try again shortly or [contact support](/en/guide/support).
   </Accordion>
 </AccordionGroup>

@@ -1,38 +1,44 @@
 ---
 title: "Quickstart"
-description: "Sign in, add funds, choose a configuration, and connect to your first instance."
+description: "Create an account, top up your wallet, choose a compute configuration, and connect to your first instance."
 ---
 
 <Note>
-Anyone with an account can sign in. Creating an instance requires the appropriate permission. Ask your administrator if **Create instance** is missing from the sidebar.
+  Anyone with an account can sign in to the Console. Creating instances requires instance permissions and eligible compute access. If **Create instance** is missing or no configurations appear, [contact support](/en/guide/support).
 </Note>
 
+On your first visit, the top bar displays a **Quick start** progress checklist tailored to your permissions (top-up, optional SSH key, first instance, and NoctNode AI) along with an interactive 4-step **Tour**.
+
 <Steps>
-  <Step title="Sign in to the console">
-    Open the [console](https://console.noctnode.com/login?lang=en). For your first visit, register with an email verification code. Where Google sign-in is enabled, you can also use a Google account.
+  <Step title="Sign up or sign in">
+    Open the [NoctNode Console](https://console.noctnode.com/login?lang=en). Email registration takes three steps: request a 6-digit verification code, verify the code, and set your display name and password (signing you in automatically). If Google sign-in is enabled, you can also sign in with Google.
   </Step>
-  <Step title="Add funds to your wallet">
-    Open **Wallet & billing**, choose an amount, and click **Pay**. Select an available payment method and confirm. You need enough balance to cover one hour of the chosen configuration before you can create it.
+  <Step title="Top up your USD wallet">
+    Open **Wallet & Billing**, enter or pick a whole-dollar amount (\$1–\$999,999), click **Pay**, and choose an enabled payment channel (Stripe card, WeChat Pay, or Alipay). Your wallet needs at least one hour of credit for your chosen configuration before you deploy.
   </Step>
-  <Step title="Create an instance">
-    Open **Create instance**. Select a CPU plan or a GPU model and card count, then choose an available region and review the image. Check the hourly rate, disks, and optional SSH public keys before submitting.
+  <Step title="Deploy through the 3-step wizard">
+    Open **Create instance**:
+    1. **Choose a spec**: Switch between **GPU instances** and **CPU instances** and pick an available model or tier.
+    2. **Configure your instance**: Name the instance (up to 64 characters, or click **Generate name**), choose an available region, GPU count, and optional extra disk, and verify the preinstalled environment and hourly rate.
+    3. **Sign-in method**: Select **Set up an SSH key** (choose saved keys or paste a new one, which is saved to **Keys**), or choose **Skip** to use the generated password for user `work`, then click **Create now**.
   </Step>
-  <Step title="Connect and start working">
-    When the instance is running and its connection details are ready, copy the SSH command from the details page or open **Web terminal**. Back up any results you want to retain outside the instance.
+  <Step title="Connect and run your workload">
+    Once the instance is **Running** and connection details appear, copy the SSH command from **My instances → Instance details** or open the **Web terminal** in a new browser tab. Back up anything you want to keep off the instance.
   </Step>
-  <Step title="Finish the instance">
-    When your work is complete, verify the instance name and choose **Destroy**. NoctNode settles actual running time when the instance ends and returns unused prepayment to your wallet.
+  <Step title="Destroy and verify settlement">
+    When finished, verify the instance name in **Instance details** and select **Destroy**. NoctNode settles to the exact second of runtime and refunds unused prepaid credit to your wallet.
   </Step>
 </Steps>
 
-<Columns cols={2}>
-  <Card title="SSH and web terminal" icon="terminal" href="/en/guide/ssh">See sign-in methods, key management, and connection troubleshooting.</Card>
-  <Card title="Billing and transactions" icon="receipt" href="/en/guide/billing">Review hourly prices, renewals, and retention rules.</Card>
+<Columns cols={3}>
+  <Card title="SSH and web terminal" icon="terminal" href="/en/guide/ssh">Manage SSH keys, passwordless login, and troubleshooting.</Card>
+  <Card title="Wallet and billing" icon="receipt" href="/en/guide/billing">Review per-second settlement, saved cards, and retention rules.</Card>
+  <Card title="Connect AI agents" icon="bot" href="/en/guide/agents">Connect Claude Code, Cursor, Codex, or Pi to your account.</Card>
 </Columns>
 
-## Example: run a small job and keep the output
+## Example: run a quick check and retrieve output
 
-Use a CPU plan to confirm that your account, connection, and data disk are ready. Once it is running, open the web terminal and run:
+Start with a small CPU plan to verify your account, shell access, and data disk. Once running, open the **Web terminal** and run:
 
 ```bash
 whoami
@@ -41,13 +47,14 @@ printf 'NoctNode connection check\n' > /home/work/hello.txt
 cat /home/work/hello.txt
 ```
 
-You should see the `work` user, the data disk capacity, and the text you wrote. Use the [SSH file example](/en/guide/ssh) to take a copy back to your device. After verifying that the output is backed up outside the instance, destroy the instance and check the bill.
+You should see user `work`, the `/home/work` capacity, and the text you wrote. To copy the file back to your computer, see [Retrieve a result file over SSH](/en/guide/ssh#example-retrieve-a-result-file). Once verified locally, destroy the instance and check your refund in **Wallet & Billing**.
 
-## Where to look if you get stuck
+## Where to check if you get stuck
 
-| Where you got stuck | What to check |
+| Issue | What to check first |
 | --- | --- |
-| Create instance is missing | Verify the account you signed in with, then ask an administrator to check your instance management permission. |
-| The wallet balance is too low | Compare the available USD balance with the full hourly rate on the confirmation screen. Retry after the top-up is credited. |
-| A listed configuration cannot be submitted | Refresh availability and choose a region, plan, or card count with capacity. |
-| The instance is running but the terminal won't open | Wait for connection details, check your browser session, then try SSH or [troubleshoot the connection](/en/guide/ssh#troubleshoot-a-connection). |
+| **Create instance** is missing from the sidebar | Confirm you signed in to the right account, or [contact support](/en/guide/support) to request instance access. |
+| A region, GPU model, or CPU plan is missing | The catalog only shows active configurations enabled for your account. [Contact support](/en/guide/support) to inquire about additional regions or models. |
+| Insufficient balance on submit | Compare your USD wallet balance against the full hourly rate, top up in **Wallet & Billing**, and retry once credited. |
+| Configuration is listed but out of stock | Refresh capacity, switch to another region with free capacity, reduce GPU count, or pick another tier. |
+| Running instance cannot be reached | Wait up to a minute for SSH details to finish preparing, verify your browser session for web terminal, and check [troubleshooting](/en/guide/ssh#troubleshoot-connection-issues). |

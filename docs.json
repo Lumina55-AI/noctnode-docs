@@ -1,17 +1,22 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "aspen",
   "version": 2,
   "name": "NoctNode",
+  "description": "Documentation for NoctNode CPU and GPU compute, SSH, billing, AI assistant, AI agents, and API.",
   "colors": {
-    "primary": "#6719DC",
-    "light": "#BC98FF",
-    "dark": "#5012B8"
+    "primary": "#4802D9",
+    "light": "#A98BFF",
+    "dark": "#3801A8"
   },
   "background": {
     "color": {
-      "light": "#FFFFFF"
+      "light": "#FFFFFF",
+      "dark": "#09080E"
     }
+  },
+  "styling": {
+    "eyebrows": "section"
   },
   "icons": {
     "library": "lucide"
@@ -31,6 +36,25 @@
     }
   },
   "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "NoctNode Console",
+          "icon": "terminal",
+          "href": "https://console.noctnode.com"
+        },
+        {
+          "anchor": "System status",
+          "icon": "activity",
+          "href": "https://noctnode.com/status"
+        },
+        {
+          "anchor": "noctnode-docs",
+          "icon": "github",
+          "href": "https://github.com/Lumina55-AI/noctnode-docs"
+        }
+      ]
+    },
     "languages": [
       {
         "language": "cn",
@@ -74,20 +98,20 @@
                 ]
               },
               {
+                "group": "AI 与自动化",
+                "pages": [
+                  "guide/assistant",
+                  "guide/agents"
+                ]
+              },
+              {
                 "group": "账户与服务",
                 "pages": [
                   "guide/security",
                   "guide/billing",
-                  "guide/assistant",
                   "guide/support"
                 ]
               }
-            ]
-          },
-          {
-            "tab": "平台管理",
-            "pages": [
-              "guide/administration"
             ]
           },
           {
@@ -139,20 +163,20 @@
                 ]
               },
               {
+                "group": "AI and agents",
+                "pages": [
+                  "en/guide/assistant",
+                  "en/guide/agents"
+                ]
+              },
+              {
                 "group": "Account and services",
                 "pages": [
                   "en/guide/security",
                   "en/guide/billing",
-                  "en/guide/assistant",
                   "en/guide/support"
                 ]
               }
-            ]
-          },
-          {
-            "tab": "Administration",
-            "pages": [
-              "en/guide/administration"
             ]
           },
           {
@@ -167,12 +191,17 @@
   },
   "contextual": {
     "options": [
-      "copy"
-    ]
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "cursor"
+    ],
+    "display": "header"
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/Mtianwai/noctnode-docs"
+      "github": "https://github.com/Lumina55-AI/noctnode-docs"
     }
   }
 }

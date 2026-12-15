@@ -1,121 +1,92 @@
 ---
 title: "星夜算力文档"
-sidebarTitle: "文档首页"
-description: "从选择 CPU 或 GPU 到运行任务、查看账单和管理账户。"
+description: "部署 CPU 与 GPU 算力实例，接入本机 AI Agent，并管理 SSH、计费与 API。"
 ---
 
 <div className="nn-home">
-  <section className="nn-home-hero">
-    <div className="nn-home-hero-copy">
-      <h2>跑通第一台实例</h2>
-      <p>用 CPU 开发和处理数据，或用 GPU 运行训练与推理。选好规格和地区，核对镜像与磁盘，再通过 SSH 或网页终端进入实例。</p>
-      <div className="nn-home-actions">
-        <a className="nn-home-action" href="/guide/getting-started"><strong>查看快速开始</strong></a>
-        <a href="https://console.noctnode.com/login?lang=zh">打开控制台</a>
-      </div>
-    </div>
 
-    <div className="nn-home-terminal">
-      <h3>连接示例</h3>
+星夜算力（NoctNode）是面向开发、训练与推理任务的按需云算力平台。你可以按需启动 <Tooltip headline="CPU 实例" tip="固定核心数、内存、系统盘与数据盘的通用实例，适合开发调试与数据处理。">CPU 实例</Tooltip> 与 <Tooltip headline="GPU 实例" tip="按型号和卡数配置加速卡，可选配额外数据盘，适合模型训练与推理部署。">GPU 实例</Tooltip>，支持 <Tooltip headline="按秒计费" tip="按小时展示单价，运行时按实际秒数结算，销毁后退回未使用的预付款。">按秒计费</Tooltip>、SSH 与网页终端直连，也可通过内置 NoctNode AI 或本机 AI Agent 高效管理算力。
 
-      ```bash SSH
-      ssh -p 2222 work@203.0.113.10
-      ```
+## 快速开始使用
 
-      <p>在<strong>我的实例 → 实例详情</strong>复制你的 SSH 命令。地址和端口以详情显示为准。</p>
-    </div>
-  </section>
+<Columns cols={3} className="nn-home-grid">
+  <Card title="快速开始" icon="rocket" href="/guide/getting-started" horizontal className="nn-home-card">
+    注册账号、钱包充值，并在几分钟内启动你的第一台实例。
+  </Card>
+  <Card title="选择算力配置" icon="cpu" href="/guide/environments" horizontal className="nn-home-card">
+    比较 CPU 套餐、GPU 型号、实时库存与额外数据盘配置。
+  </Card>
+  <Card title="创建与管理实例" icon="server" href="/guide/instances" horizontal className="nn-home-card">
+    掌握实例状态、自动同步、欠费保留与销毁结算流程。
+  </Card>
+  <Card title="SSH 与网页终端" icon="terminal" href="/guide/ssh" horizontal className="nn-home-card">
+    配置多把 SSH 公钥免密登录，或在浏览器直连网页终端。
+  </Card>
+  <Card title="账户与密钥安全" icon="key-round" href="/guide/security" horizontal className="nn-home-card">
+    配置两步验证、细粒度 API 密钥权限与 SSH 公钥管理。
+  </Card>
+  <Card title="连接 AI Agent" icon="bot" href="/guide/agents" horizontal className="nn-home-card">
+    通过短码授权接入 Claude Code、Cursor、Codex 等本机 Agent。
+  </Card>
+</Columns>
 
-  ## 创建前核对三件事
+## 连接实例与调用 API
 
-  <Columns cols={3}>
-    <Card title="规格和库存" icon="cpu" href="/guide/environments" className="nn-home-card">
-      CPU 套餐包含固定的核数和内存。GPU 需要核对型号、卡数、显存和区域库存。算力配置以创建页为准。
-    </Card>
-    <Card title="镜像和数据盘" icon="hard-drive" href="/guide/environments#镜像与磁盘" className="nn-home-card">
-      核对镜像里的运行库和 `/home/work` 容量。可扩容的 GPU 配置支持在创建时按 10 GiB 加购。
-    </Card>
-    <Card title="余额和小时价" icon="wallet" href="/guide/billing" className="nn-home-card">
-      创建前需要至少一小时的余额。GPU 总价按卡数计算，并计入额外数据盘的费用。
-    </Card>
-  </Columns>
+实例进入运行状态后，在**我的实例 → 实例详情**复制登录命令或打开网页终端；需要自动化编排时，可直接使用最小权限个人 API 密钥调用同域接口，先报价再创建。
 
-  ## 连接、验证与结束
+<CodeGroup>
+```bash SSH 登录
+# 将端口和地址替换为实例详情中的实际值
+ssh -p 2222 work@203.0.113.10
+```
 
-  <Tabs sync={false}>
-    <Tab title="SSH 登录" icon="terminal">
-      实例进入**运行中**后，从详情复制命令。使用实例密码，或在**密钥 → SSH 公钥**保存公钥，再将它安装到实例。私钥留在本机。
+```bash 查询算力目录
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  "https://console.noctnode.com/api/v1/compute/catalog"
+```
 
-      登录后可以核对用户名和数据盘容量。GPU 实例可运行 `nvidia-smi` 查看设备。
+```bash 获取实例报价
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"dev-01","region_id":"<region-uuid>","plan_id":"<plan-uuid>"}' \
+  "https://console.noctnode.com/api/v1/compute/quote"
+```
+</CodeGroup>
 
-      ```bash
-      whoami
-      df -h /home/work
-      ```
+## 按小时标价，按秒精确结算
 
-      [查看公钥安装与连接排查](/guide/ssh)
-    </Tab>
-    <Tab title="网页终端" icon="monitor">
-      打开**我的实例 → 实例详情 → 网页终端**，用当前浏览器会话进入 `work` 环境。临时查看日志、检查文件或验证命令时，可以直接在浏览器里操作。
-
-      断开后，先确认实例在运行、控制台登录仍有效，再重新进入终端。关闭浏览器标签页后，实例仍会运行并计费。
-
-      [查看网页终端说明](/guide/ssh#使用网页终端)
-    </Tab>
-    <Tab title="备份并销毁" icon="archive">
-      完成任务后，先将代码、模型权重和输出复制到实例外。回到实例详情核对名称，再选择**销毁**。系统盘和数据盘会一并删除。
-
-      在**我的实例 → 已结束**查看历史和最终费用。未使用的预付款会退回钱包。
-
-      [查看实例生命周期](/guide/instances)
-    </Tab>
-  </Tabs>
-
-  ## 按秒计费怎么结算？
-
-  <p>假设一台实例的总价为 <strong>&#36;0.24/小时</strong>，首段预付后实际运行了 <strong>15 分钟</strong>。这笔费用会这样结算。</p>
-
-  <div className="nn-home-billing">
-    <div><span>首小时预付</span><strong>&#36;0.24</strong></div>
-    <div><span>实际费用 · 900 秒</span><strong>&#36;0.06</strong></div>
-    <div><span>销毁后退回钱包</span><strong>&#36;0.18</strong></div>
+<div className="nn-billing-strip">
+  <div className="nn-billing-item">
+    <div className="nn-billing-label">创建前门槛</div>
+    <div className="nn-billing-value">覆盖 1 小时</div>
+    <p>USD 钱包余额达到所选规格 1 小时单价即可创建，运行期间自动按段续付。</p>
   </div>
-
-  <p>如果余额耗尽，实例会暂停并保留数据 <strong>2 小时</strong>。期间充值到足够支付一小时即可自动恢复。到期仍不满足余额要求，实例和磁盘会被销毁。<a href="/guide/billing">查看预付、退款和恢复规则</a>。</p>
-
-  ## 账户、助手与自动化
-
-  <Columns cols={3}>
-    <Card title="保护账户与密钥" icon="key-round" href="/guide/security" horizontal className="nn-home-card">
-      开启两步验证、保存恢复码，按用途管理登录会话、SSH 公钥和个人 API 密钥。
-    </Card>
-    <Card title="用 NoctNode AI 查资料" icon="sparkles" href="/guide/assistant" horizontal className="nn-home-card">
-      查询文档、库存、余额和实例。助手发起创建或销毁前会请你核对确认卡。
-    </Card>
-    <Card title="从脚本调用 API" icon="code" href="/reference/api" horizontal className="nn-home-card">
-      使用个人 API 密钥读取算力目录、实例、余额和订单，查看认证和重试示例。
-    </Card>
-  </Columns>
-
-  ## 常见问题
-
-  <AccordionGroup>
-    <Accordion title="控制台为什么没有「创建实例」？">
-      创建需要实例管理权限。如果入口未显示，请联系管理员确认账号权限。如果入口正常但规格售罄，试试其他有库存的型号或区域。[查看控制台说明](/guide/console)
-    </Accordion>
-    <Accordion title="欠费恢复后，原来的 SSH 命令还能用吗？">
-      SSH 端口可能更新。先确认已恢复到运行中，再从实例详情重新复制地址、端口和命令。[查看连接排查](/guide/ssh#排查连接问题)
-    </Accordion>
-    <Accordion title="银行卡、微信和支付宝都能用吗？">
-      在钱包页选金额并点击**支付**，以弹窗显示的可用渠道为准。钱包按美元记账，人民币支付请核对下单前的报价。[查看充值与支付](/guide/billing#充值钱包)
-    </Accordion>
-    <Accordion title="验证器丢了，怎么登录？">
-      在登录验证页选择**使用恢复码**，输入一个未使用的恢复码。每个恢复码只能用一次。[查看两步验证说明](/guide/security#开启两步验证)
-    </Accordion>
-  </AccordionGroup>
-
-  <div className="nn-home-footer-links">
-    <a href="/guide/administration">平台管理指南</a>
-    <a href="/guide/support">服务状态与联系支持</a>
+  <div className="nn-billing-item">
+    <div className="nn-billing-label">按秒退回余款</div>
+    <div className="nn-billing-value">\$0.06 / 15 分钟</div>
+    <p>以 \$0.24/小时为例，运行 15 分钟后销毁仅扣 \$0.06，未用完的 \$0.18 自动退回钱包。</p>
   </div>
+  <div className="nn-billing-item">
+    <div className="nn-billing-label">欠费保护期</div>
+    <div className="nn-billing-value">免费保留 2 小时</div>
+    <p>余额不足时实例暂停并保留磁盘 2 小时，补足 1 小时费用自动恢复运行。</p>
+  </div>
+</div>
+
+## 平台与日常服务
+
+<Columns cols={3} className="nn-home-grid">
+  <Card title="钱包与账单" icon="wallet" href="/guide/billing" horizontal className="nn-home-card">
+    使用 Stripe、微信支付或支付宝充值，保存银行卡并导出 CSV 账单。
+  </Card>
+  <Card title="NoctNode AI" icon="sparkles" href="/guide/assistant" horizontal className="nn-home-card">
+    在控制台查询文档、算力库存与账单，通过确认卡直接创建或销毁实例。
+  </Card>
+  <Card title="API 使用参考" icon="code-2" href="/reference/api" horizontal className="nn-home-card">
+    了解 Bearer 认证、报价与幂等创建、分页筛选及错误码排查。
+  </Card>
+</Columns>
+
 </div>

@@ -1,0 +1,90 @@
+---
+title: "Connect AI agents"
+description: "Connect local AI coding agents such as Claude Code, Cursor, Codex, and Pi to your NoctNode account using browser short-code authorization."
+tag: "NEW"
+---
+
+NoctNode lets you connect trusted local AI coding agents — including **Claude Code**, **Cursor**, **Codex**, and **Pi** — to your account using a browser short-code flow. Once connected, your agent can check your wallet balance, browse live compute availability, quote instances, and create or destroy instances with your explicit approval.
+
+<Warning>
+  Authorize trusted personal devices only. The issued key is valid for **7 days (168 hours)**, includes all delegable personal permissions on your account, and has no separate budget cap. **Expiring or revoking access does not stop running instances from accruing charges.**
+</Warning>
+
+## Prerequisites
+
+Before starting, confirm your account and local machine meet these requirements:
+
+- **Account**: An active NoctNode account. To check live stock or create and destroy instances through your agent, your account must have instance access enabled.
+- **Local environment**: **Python 3.11+** with `venv` and an unlocked system credential store (macOS Keychain, Linux Secret Service, or Windows Credential Manager). Plaintext credential files are not used.
+
+## Connect from Console home
+
+<Steps>
+  <Step title="Copy the setup prompt">
+    Sign in to the [NoctNode Console](https://console.noctnode.com/login?lang=en). On the home page, locate the **Connect your AI agent** bar and copy the setup prompt. It points your agent to the official instructions at `https://noctnode.com/setup`.
+  </Step>
+  <Step title="Send the prompt to your local agent">
+    Paste the prompt into your local agent. It downloads the accompanying skill and local helper directly from `https://noctnode.com` (without following redirects), verifies their SHA-256 digests, installs the credential store dependency inside an isolated virtual environment, and starts a sign-in request.
+  </Step>
+  <Step title="Approve with the 8-character code in your browser">
+    Your agent displays the fixed verification link `https://console.noctnode.com/agent/authorize`, an 8-character short code, and a 10-minute window. Open that link in your browser (signing in and completing 2FA if needed), confirm your account and risk notice, enter **the 8-character code you requested**, and select **Authorize and connect**.
+  </Step>
+  <Step title="Wait for verified connection">
+    After the page confirms **Authorized. Return to your agent.**, the local helper claims the key, stores it in your system credential store, and verifies personal access. Connection is complete only once the helper reports a verified connection.
+  </Step>
+</Steps>
+
+<Check>
+  Only enter a short code on `https://console.noctnode.com/agent/authorize`. If you close the page without submitting, the request expires automatically after 10 minutes.
+</Check>
+
+## Scope and security boundaries
+
+- **Lifetime**: Valid for **7 days (168 hours)** from issuance. After expiry, the next business command starts a fresh short-code sign-in and never replays a previous write automatically.
+- **Included permissions**: Granted as the intersection of your account's current effective permissions and delegable personal permissions — potentially covering profile, sessions, SSH public keys, wallet, payments, personal activity, and instance management. Existing keys do not automatically gain permissions added to your account later.
+- **Excluded permissions**: API key management permissions are **never** granted (an agent cannot create or revoke API keys).
+- **Security notice**: The issued credential carries your delegable personal permissions (including reading instance login credentials and requesting top-ups with saved payment methods). Authorize trusted personal devices only.
+
+## What the agent helper can do
+
+With the official skill installed, the local helper supports:
+
+| Action | Description | Explicit approval required |
+| --- | --- | --- |
+| Status and balance | Verify the current authorization and check your USD wallet balance (read-only). | No |
+| Catalog and instances | List regions, CPU plans, GPU models, live capacity, your instances, instance details, and segmented charges available to your account. | No |
+| Quote | Generate a full quote for a CPU plan or GPU model, count, and optional extra disk without charging or reserving capacity. | No |
+| Create instance | Submit a confirmed quote to create a paid instance after reviewing specs, image, disk, hourly USD rate, first-hour prepayment, and automatic renewal. | **Yes (every time)** |
+| Destroy instance | Permanently delete a specific instance and its data after confirming the exact instance name, full ID, and data-loss warning. | **Yes (separately)** |
+| Forget local record | `forget` removes only the local copy in your system credential store; it does not revoke the platform key or stop instances. | — |
+
+<Note>
+  The official helper does not manage SSH public keys, open the web terminal, or submit recharges. Use the Console directly for those actions.
+</Note>
+
+## Review and revoke agent access
+
+Every key issued through short-code authorization appears in **Keys → API keys** named `Agent · <client> · <request ID prefix>` (for example, `Agent · Codex · a1b2c3d4`).
+
+To disconnect a device:
+
+1. Open **Keys → API keys**, locate the matching `Agent · …` entry, and select **Revoke**. Access ends immediately and cannot be undone.
+2. Optionally remove the local record in that device's agent environment.
+3. Review **My instances** and **Keys → SSH public keys**. **Revoking a key or letting it expire does not stop instance billing or remove existing SSH keys.**
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why does the authorization page say I lack permission?">
+    Confirm you are signed in to the intended active account. If the message persists, [contact support](/en/guide/support) to verify your account access.
+  </Accordion>
+  <Accordion title="What if the short code says invalid, used, or expired?">
+    Each 8-character code is valid for 10 minutes and can be submitted once. Return to your agent for the latest code or start a fresh connection request. Never paste a code into a URL or approve a code sent by someone else.
+  </Accordion>
+  <Accordion title="Why does checking balance return 403 or hide some GPU models?">
+    Verify that your account has wallet or compute access for those offerings. If permissions were added after an older key was issued, revoke the old key and reconnect.
+  </Accordion>
+  <Accordion title="What if the network drops while claiming the key?">
+    Do not retry the claim automatically. Check **Keys → API keys** for a matching `Agent · …` entry; if it was created but not saved locally, revoke it first and then start a fresh connection.
+  </Accordion>
+</AccordionGroup>
