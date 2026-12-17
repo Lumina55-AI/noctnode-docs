@@ -5,9 +5,11 @@ description: "Call the NoctNode API with personal API keys, including quoting, i
 
 ## Base URL and authentication
 
-All API endpoints live on the Console origin at `https://console.noctnode.com/api/v1`. Create a least-privilege personal API key in **Keys → API keys** with only the permissions and expiry you need (the full key is displayed once at creation).
+Use the Console API for account and compute operations at `https://console.noctnode.com/api/v1`. Create a least-privilege personal API key in **Keys → API keys** with only the permissions and expiry you need (the full key is displayed once at creation).
 
-Pass the key in `Authorization: Bearer <token>`. Effective permissions are always the intersection of the key's selected scopes and your account's current permissions; personal API keys cannot create or revoke other API keys. Session management, two-factor setup, the instance web terminal, and NoctNode AI chat require a browser session.
+Pass the key in `Authorization: Bearer <token>`. Effective permissions are always the intersection of the key's selected scopes and your account's current permissions; personal API keys cannot create or revoke other personal API keys. Session management, two-factor setup, the instance web terminal, and NoctNode AI chat require a browser session.
+
+For inference, use a separate model key and the [Model API](/en/reference/model-api) at `https://api.noctnode.com/v1`.
 
 ```bash
 curl --fail-with-body \

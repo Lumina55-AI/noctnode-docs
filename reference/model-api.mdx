@@ -12,12 +12,12 @@ tag: "NEW"
 
 | 接口 | 基础地址 / 完整路径 | 认证方式 |
 | --- | --- | --- |
-| 模型列表 | `GET https://console.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
-| OpenAI 原生对话 | `POST https://console.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
-| Anthropic 原生对话 | `POST https://console.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` 或 `Authorization: Bearer`（二选一） |
+| 模型列表 | `GET https://api.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| OpenAI 原生对话 | `POST https://api.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| Anthropic 原生对话 | `POST https://api.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` 或 `Authorization: Bearer`（二选一） |
 
 <Note>
-  使用 **OpenAI 官方 SDK** 时，将 `base_url` 设为 `https://console.noctnode.com/v1`；使用 **Anthropic 官方 SDK** 时，将 `base_url` 设为 `https://console.noctnode.com`（SDK 会自动追加 `/v1/messages`）。
+  使用 **OpenAI 官方 SDK** 时，将 `base_url` 设为 `https://api.noctnode.com/v1`；使用 **Anthropic 官方 SDK** 时，将 `base_url` 设为 `https://api.noctnode.com`（SDK 会自动追加 `/v1/messages`）。
 </Note>
 
 ## 获取可用模型列表
@@ -27,7 +27,7 @@ tag: "NEW"
 ```bash
 curl --fail-with-body -sS \
   -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
-  "https://console.noctnode.com/v1/models"
+  "https://api.noctnode.com/v1/models"
 ```
 
 如需同时查看每个模型的展示名称、每百万 Token 价格与上下文限制，请使用个人 API 密钥调用管理接口 `GET https://console.noctnode.com/api/v1/models/catalog`。
@@ -48,7 +48,7 @@ curl --fail-with-body -sS \
 
     client = OpenAI(
         api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
-        base_url="https://console.noctnode.com/v1",
+        base_url="https://api.noctnode.com/v1",
     )
 
     stream = client.chat.completions.create(
@@ -76,7 +76,7 @@ curl --fail-with-body -sS \
         "stream": true,
         "stream_options": {"include_usage": true}
       }' \
-      "https://console.noctnode.com/v1/chat/completions"
+      "https://api.noctnode.com/v1/chat/completions"
     ```
   </Tab>
 </Tabs>
@@ -97,7 +97,7 @@ curl --fail-with-body -sS \
 
     client = anthropic.Anthropic(
         api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
-        base_url="https://console.noctnode.com",
+        base_url="https://api.noctnode.com",
     )
 
     with client.messages.stream(
@@ -121,7 +121,7 @@ curl --fail-with-body -sS \
         "messages": [{"role": "user", "content": "你好"}],
         "stream": true
       }' \
-      "https://console.noctnode.com/v1/messages"
+      "https://api.noctnode.com/v1/messages"
     ```
   </Tab>
 </Tabs>

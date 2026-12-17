@@ -12,12 +12,12 @@ External inference endpoints accept **model keys only** (prefix `nn_mk_`). Perso
 
 | Endpoint | URL | Authentication |
 | --- | --- | --- |
-| List models | `GET https://console.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
-| OpenAI Chat Completions | `POST https://console.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
-| Anthropic Messages | `POST https://console.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` or `Authorization: Bearer` (choose one) |
+| List models | `GET https://api.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| OpenAI Chat Completions | `POST https://api.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| Anthropic Messages | `POST https://api.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` or `Authorization: Bearer` (choose one) |
 
 <Note>
-  When using the **official OpenAI SDK**, set `base_url` to `https://console.noctnode.com/v1`. When using the **official Anthropic SDK**, set `base_url` to `https://console.noctnode.com` (the SDK appends `/v1/messages` automatically).
+  When using the **official OpenAI SDK**, set `base_url` to `https://api.noctnode.com/v1`. When using the **official Anthropic SDK**, set `base_url` to `https://api.noctnode.com` (the SDK appends `/v1/messages` automatically).
 </Note>
 
 ## List available models
@@ -27,7 +27,7 @@ Call `GET /v1/models` to retrieve all published, callable model IDs in OpenAI-co
 ```bash
 curl --fail-with-body -sS \
   -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
-  "https://console.noctnode.com/v1/models"
+  "https://api.noctnode.com/v1/models"
 ```
 
 To inspect display names, per-1M-token rates, and context limits programmatically, call `GET https://console.noctnode.com/api/v1/models/catalog` with a personal API key.
@@ -48,7 +48,7 @@ To inspect display names, per-1M-token rates, and context limits programmaticall
 
     client = OpenAI(
         api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
-        base_url="https://console.noctnode.com/v1",
+        base_url="https://api.noctnode.com/v1",
     )
 
     stream = client.chat.completions.create(
@@ -76,7 +76,7 @@ To inspect display names, per-1M-token rates, and context limits programmaticall
         "stream": true,
         "stream_options": {"include_usage": true}
       }' \
-      "https://console.noctnode.com/v1/chat/completions"
+      "https://api.noctnode.com/v1/chat/completions"
     ```
   </Tab>
 </Tabs>
@@ -97,7 +97,7 @@ To inspect display names, per-1M-token rates, and context limits programmaticall
 
     client = anthropic.Anthropic(
         api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
-        base_url="https://console.noctnode.com",
+        base_url="https://api.noctnode.com",
     )
 
     with client.messages.stream(
@@ -121,7 +121,7 @@ To inspect display names, per-1M-token rates, and context limits programmaticall
         "messages": [{"role": "user", "content": "Hello"}],
         "stream": true
       }' \
-      "https://console.noctnode.com/v1/messages"
+      "https://api.noctnode.com/v1/messages"
     ```
   </Tab>
 </Tabs>
