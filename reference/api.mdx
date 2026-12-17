@@ -26,9 +26,10 @@ curl --fail-with-body \
 | 账户与偏好 | `GET /me` 查看当前用户、有效权限；`PATCH /me` 更新允许修改的资料与偏好（不可修改登录邮箱）。 |
 | SSH 公钥 | `GET /ssh-keys` 列表，`POST /ssh-keys` 登记公钥，`DELETE /ssh-keys/{id}` 撤销公钥。 |
 | 算力目录与报价 | `GET /compute/catalog` 查看当前账号可用的区域、GPU 套餐、CPU 套餐与实例配额；`POST /compute/quote` 校验规格并生成带 `quote_revision` 与 `idempotency_key` 的实时报价。 |
+| 模型目录、密钥与用量 | `GET /models/catalog` 查看已上架模型与价格，`POST /models/quote` 估算预扣上限；`GET/POST/PATCH/DELETE /models/keys` 管理个人模型密钥与 USD 配额；`GET /models/requests` 按游标分页查询本人调用记录。外部模型推理接口详见[模型推理 API](/reference/model-api)。 |
 | 算力实例 | `GET /instances` 列表（支持 `status`、`limit`、`offset`），`POST /instances` 创建，`GET /instances/{id}` 查看详情与 SSH 凭据，`DELETE /instances/{id}` 销毁。 |
 | 实例费用与公钥 | `GET /instances/{id}/charges` 查看分段预付与结算明细；`POST /instances/{id}/ssh-keys` 安装公钥，`DELETE /instances/{id}/ssh-keys/{key_id}` 移除公钥。 |
-| 钱包与已保存银行卡 | `GET /me/wallet` 查询 USD 余额，`GET /me/wallet/transactions` 查询流水，`GET /me/payment-methods` 查询 Stripe 已保存银行卡。 |
+| 钱包与已保存银行卡 | `GET /me/wallet` 查询 USD 余额，`GET /me/wallet/transactions` 查询流水（支持 `category=topup\|compute\|model` 按来源筛选），`GET /me/payment-methods` 查询 Stripe 已保存银行卡。 |
 | 充值订单与报价 | `GET /me/recharge-payment-options?amount_usd=50` 查询可用渠道与报价；Stripe 用 `POST /me/recharge-orders`，微信支付/支付宝用 `POST /me/recharge-orders/native`；`GET /me/recharge-orders` 组合筛选订单，`GET /me/recharge-orders/{id}` 查详情，`POST /me/recharge-orders/{id}/refresh` 核对微信/支付宝状态。 |
 | 个人操作记录 | `GET /me/audit-logs` 查看本人操作记录（含来源 IP 与解析位置）。 |
 | 公开公告与反馈 | `GET /announcements`（支持 `locale`、`placement`、`limit`、`offset`）与 `GET /news` 读取生效公告；`POST /contact-messages` 提交反馈；`POST /newsletter-subscribers` 订阅动态。 |

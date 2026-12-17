@@ -1,11 +1,11 @@
 ---
 title: "NoctNode documentation"
-description: "Deploy CPU and GPU compute instances, connect local AI agents, and manage SSH, billing, and the API."
+description: "Deploy CPU and GPU compute instances, call native OpenAI and Anthropic Model APIs, and manage SSH, billing, and AI agents."
 ---
 
 <div className="nn-home">
 
-NoctNode is an on-demand cloud compute platform built for development, training, and inference workloads. Launch <Tooltip headline="CPU instances" tip="Fixed-core, fixed-memory instances with system and data disks for development, scripts, and data processing.">CPU instances</Tooltip> and <Tooltip headline="GPU instances" tip="Choose a GPU plan, card count, and extra storage for training or inference.">GPU instances</Tooltip> with <Tooltip headline="Per-second billing" tip="Priced by the hour, settled to the exact second of runtime, with unused prepaid credit refunded on destroy.">per-second billing</Tooltip>, direct SSH and browser terminal access, plus built-in NoctNode AI and local AI agent workflows.
+NoctNode is a cloud compute and model inference platform built for development, training, and production AI workloads. Launch <Tooltip headline="CPU instances" tip="Fixed-core, fixed-memory instances with system and data disks for development, scripts, and data processing.">CPU instances</Tooltip> and <Tooltip headline="GPU instances" tip="Choose a GPU plan, card count, and extra storage for training or inference.">GPU instances</Tooltip> with <Tooltip headline="Per-second billing" tip="Priced by the hour, settled to the exact second of runtime, with unused prepaid credit refunded on destroy.">per-second billing</Tooltip> and direct SSH/browser terminal access — or call frontier LLMs through **Model API**, plus built-in NoctNode AI and local AI agent workflows.
 
 ## Get started
 
@@ -19,11 +19,11 @@ NoctNode is an on-demand cloud compute platform built for development, training,
   <Card title="Create and manage instances" icon="server" href="/en/guide/instances" horizontal className="nn-home-card">
     Track states, auto-syncing, low-balance retention, and destruction.
   </Card>
-  <Card title="SSH and web terminal" icon="terminal" href="/en/guide/ssh" horizontal className="nn-home-card">
-    Install multiple SSH keys for passwordless login or open a browser shell.
+  <Card title="Model marketplace & Playground" icon="layers" href="/en/guide/models" horizontal className="nn-home-card">
+    Browse published models and per-1M-token rates, chat live, or copy native snippets.
   </Card>
-  <Card title="Account and keys" icon="key-round" href="/en/guide/security" horizontal className="nn-home-card">
-    Configure two-factor auth, scoped API keys, and SSH public keys.
+  <Card title="Model keys and usage" icon="key-round" href="/en/guide/model-keys" horizontal className="nn-home-card">
+    Issue model keys with expiry and USD spend caps, and inspect per-request token costs.
   </Card>
   <Card title="Connect AI agents" icon="bot" href="/en/guide/agents" horizontal className="nn-home-card">
     Authorize Claude Code, Cursor, Codex, and Pi via browser short codes.
@@ -35,6 +35,14 @@ NoctNode is an on-demand cloud compute platform built for development, training,
 Once an instance is running, copy its SSH command from **My instances → Instance details** or launch the web terminal. For scripts and automation, call the same-origin API with a least-privilege personal API key — quote first, then deploy.
 
 <CodeGroup>
+```bash Call Model API
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"Hello"}],"max_tokens":512}' \
+  "https://console.noctnode.com/v1/chat/completions"
+```
+
 ```bash SSH login
 # Replace the port and host with the values in Instance details
 ssh -p 2222 work@203.0.113.10
@@ -79,13 +87,13 @@ curl --fail-with-body -sS \
 
 <Columns cols={3} className="nn-home-grid">
   <Card title="Wallet and billing" icon="wallet" href="/en/guide/billing" horizontal className="nn-home-card">
-    Top up via Stripe, WeChat Pay, or Alipay, save cards, and export CSV records.
+    Top up via Stripe, WeChat Pay, or Alipay, filter ledger by category, and export CSVs.
   </Card>
-  <Card title="NoctNode AI" icon="sparkles" href="/en/guide/assistant" horizontal className="nn-home-card">
-    Search docs, check live capacity and billing, and approve instance actions in chat.
+  <Card title="NoctNode AI" icon="message-square" href="/en/guide/assistant" horizontal className="nn-home-card">
+    Search docs, live capacity, model pricing, and billing, and approve instance or key actions.
   </Card>
-  <Card title="API reference" icon="code-2" href="/en/reference/api" horizontal className="nn-home-card">
-    Bearer auth, quoting, idempotent creation, filters, and error handling.
+  <Card title="Model inference API" icon="code-2" href="/en/reference/model-api" horizontal className="nn-home-card">
+    Native OpenAI & Anthropic pass-through, streaming usage, reservations, and error codes.
   </Card>
 </Columns>
 

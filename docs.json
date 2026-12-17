@@ -3,7 +3,7 @@
   "theme": "aspen",
   "version": 2,
   "name": "NoctNode",
-  "description": "Documentation for NoctNode CPU and GPU compute, SSH, billing, AI assistant, AI agents, and API.",
+  "description": "Documentation for NoctNode CPU and GPU compute, Model API, SSH, billing, AI assistant, AI agents, and API.",
   "colors": {
     "primary": "#4802D9",
     "light": "#A98BFF",
@@ -98,6 +98,13 @@
                 ]
               },
               {
+                "group": "模型 API",
+                "pages": [
+                  "guide/models",
+                  "guide/model-keys"
+                ]
+              },
+              {
                 "group": "AI 与自动化",
                 "pages": [
                   "guide/assistant",
@@ -117,7 +124,8 @@
           {
             "tab": "API 参考",
             "pages": [
-              "reference/api"
+              "reference/api",
+              "reference/model-api"
             ]
           }
         ]
@@ -163,6 +171,13 @@
                 ]
               },
               {
+                "group": "Model API",
+                "pages": [
+                  "en/guide/models",
+                  "en/guide/model-keys"
+                ]
+              },
+              {
                 "group": "AI and agents",
                 "pages": [
                   "en/guide/assistant",
@@ -182,7 +197,8 @@
           {
             "tab": "API reference",
             "pages": [
-              "en/reference/api"
+              "en/reference/api",
+              "en/reference/model-api"
             ]
           }
         ]

@@ -1,6 +1,6 @@
 ---
 title: "Use NoctNode AI"
-description: "Query documentation, live capacity, and billing inside the Console, and approve instance creation or destruction cards."
+description: "Query documentation, live capacity, model pricing, and billing inside the Console, and approve instance or model key action cards."
 ---
 
 **NoctNode AI** is the built-in personal assistant inside the Console (available when assistant access is enabled for your account). It runs in your Console browser session; if you want to connect local terminal or editor agents such as Claude Code, Cursor, Codex, or Pi, see [Connect AI agents](/en/guide/agents).
@@ -29,6 +29,9 @@ NoctNode AI strictly respects your account permissions and available compute cat
   <Card title="Inspect instances and charges" icon="server">
     List your instances, inspect individual configurations and statuses, and review prepaid and settled segments.
   </Card>
+  <Card title="Inspect models, usage, and keys" icon="layers">
+    Check published models and per-1M-token rates, recent personal model request costs, and model key caps and spend.
+  </Card>
   <Card title="Check wallet, recharges, and activity" icon="wallet">
     Check your current USD balance, wallet ledger, recharge orders, and personal activity logs.
   </Card>
@@ -36,12 +39,13 @@ NoctNode AI strictly respects your account permissions and available compute cat
 
 Expand **View thinking process** or **Tool calls** in any message to inspect summaries and **View raw data** (preserved across refreshes), or copy code snippets and full answers with one click.
 
-## Approve instance actions in chat
+## Approve instance and model key actions in chat
 
-When your account has instance permissions, you can ask NoctNode AI to prepare creation or destruction proposals. The assistant **never deploys or deletes an instance without your explicit click** inside an approval card:
+You can ask NoctNode AI to prepare compute instance deployments/deletions or model key changes. The assistant **never executes a write action without your explicit click** inside an approval card:
 
 - **Creation approval card**: Displays instance name, region, hardware specs (per-card VRAM plus total instance CPU and RAM), system/data disk, bound image, hourly USD rate, and balance required for the first hour. Review everything and click **Approve creation** to deploy with a platform-generated password. If pricing, stock, or account access changes before submission, ask the assistant to prepare a fresh card.
 - **Destruction warning card**: Red warning card displaying instance name, region, instance ID prefix, and a permanent data-loss warning. Review carefully and click **Destroy** inside the card; NoctNode settles to the exact termination second and refunds unused credit.
+- **Model key action cards (create / update / revoke)**: Propose creating a model key with a name, USD spend cap (or explicit unlimited), and optional expiration, or updating/revoking an existing key. When you approve creation, the **plaintext secret is shown once in a browser modal only** and is never returned to the assistant or stored in chat history.
 - **Stop / shut down clarification**: NoctNode has no manual pause or stop state. If you ask to "stop" or "shut down" an instance, the assistant confirms first whether you intend permanent destruction.
 - **Audit trail in chat**: After confirmation, the card collapses into an expandable record storing original parameters and execution outcomes across page refreshes.
 

@@ -1,0 +1,78 @@
+---
+title: "Model keys and usage"
+description: "Create dedicated model keys with expiration and USD spend caps, and inspect token breakdowns, latency, and charges in request history."
+tag: "NEW"
+---
+
+External model inference endpoints authenticate with dedicated **model keys** (prefix `nn_mk_`). Model keys are completely isolated from personal API keys (`nn_pat_`): they can only access model listing and inference endpoints and cannot touch compute instances, SSH keys, wallet top-ups, or account settings.
+
+## Create and manage model keys
+
+Open **Model API → Model keys** in the Console sidebar and click **Create key**:
+
+<Steps>
+  <Step title="Name your key">
+    Enter a clear name up to 80 characters (for example `My Agent`, `local-script`, or `prod-backend`).
+  </Step>
+  <Step title="Choose an expiration">
+    Select **Never expires**, **7 days**, **30 days**, **90 days**, or pick **Custom** for an exact expiration timestamp.
+  </Step>
+  <Step title="Set an optional USD spend cap">
+    Keys default to **Unlimited** (constrained only by your personal USD wallet balance). Switch to **Set cap** to enter a custom USD amount (up to 6 decimal places) or pick a preset (`\$5 / \$10 / \$50 / \$100`). Once spent plus currently reserved amount reaches the cap, new requests with this key are automatically rejected.
+  </Step>
+  <Step title="Copy and store the secret immediately">
+    The confirmation modal displays the full key (`nn_mk_…`) along with one-click **Copy key** and **Copy export** actions. For security, the plaintext secret is **shown only once** and cannot be viewed again after closing.
+  </Step>
+</Steps>
+
+<Warning>
+  Store model keys in the `NOCTNODE_MODEL_API_KEY` environment variable or a secure secret manager — never commit them to source control or embed them in client-side code. If a key is leaked or lost, revoke it immediately and create a replacement.
+</Warning>
+
+### Edit caps, filter, and revoke
+
+- **Track spend at a glance**: Capped keys display remaining budget, a progress bar, and any active reservation; unlimited keys display cumulative spend.
+- **Update name or cap**: Click **Edit** on any active key to rename it, adjust its USD cap, or toggle between **Unlimited** and **Set cap**. Changes apply to new requests immediately.
+- **Jump straight to key usage**: Click **Usage** on any row to open **Requests** pre-filtered to that key.
+- **Revoke anytime**: Click **Revoke** to invalidate a key immediately (cannot be undone). Switch between **Active** and **All** or search by name and prefix to inspect expired or revoked keys.
+
+<Note>
+  You can also manage model keys through built-in [NoctNode AI](/en/guide/assistant) (via confirmation cards, with new secrets shown once in a browser modal only) or an authorized [local AI agent](/en/guide/agents). Model keys issued via a personal API key or local agent are capped at the issuing credential's expiration.
+</Note>
+
+## Review model usage and requests
+
+Open **Model API → Requests** to inspect every API and Playground call in reverse chronological order.
+
+### Search and filter
+
+Combine filters in the top toolbar to locate specific calls:
+
+- **Keyword search**: Search live by request ID (or prefix), model ID, or key name.
+- **Date range**: Filter by start and end dates (up to a 31-day window per query). Searching a full request UUID matches across any date range.
+- **Model and key selectors**: Narrow results to a specific model or model key.
+- **More filters**: Expand to filter by **Source** (API / Playground), **Protocol** (Chat / Messages), **Outcome** (Completed, Rejected, Disconnected, Stream interrupted, etc.), and **Settlement** (Settled, Reserved, Refunded, No charge, etc.).
+
+### Table overview and cost breakdown
+
+Each row displays the timestamp, model, source/key, **Token breakdown** (Input, Output, Cache hit, and Cache write), **Charged** amount, **Total latency & TTFT**, and status.
+
+Click any row to open **Request details**:
+
+- **Four-card ledger**: **Charged**, **Reserved**, **Refund**, and **Exact cost** (high-precision USD calculation without float drift).
+- **Price snapshot**: Input, output, and cache per-1M-token rates active when the request was accepted.
+- **Traceable IDs**: Copyable request ID, model key ID, debit transaction ID, and refund transaction ID to cross-check directly in your [wallet ledger](/en/guide/billing).
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="What happens when a key hits its USD spend cap?">
+    New requests with that key are rejected with a quota-exceeded error and incur no charges. Click **Edit** on the key to raise the cap or switch to another active key.
+  </Accordion>
+  <Accordion title="Why does a request show both a reservation and a refund?">
+    Model inference reserves an upper-bound estimate before forwarding to the model, settles on actual reported tokens once complete, and immediately refunds unused credit back to your wallet. In **Wallet & Billing → Wallet ledger**, filter by **Model API** to see paired net charges.
+  </Accordion>
+  <Accordion title="I lost my model key — can I view the full secret again?">
+    No. NoctNode stores only a cryptographic hash and short prefix. Revoke the lost key and create a new one.
+  </Accordion>
+</AccordionGroup>

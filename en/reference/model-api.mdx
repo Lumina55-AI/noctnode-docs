@@ -1,0 +1,181 @@
+---
+title: "Model inference API"
+description: "Call NoctNode models via native OpenAI Chat Completions and Anthropic Messages endpoints, with details on auth, streaming, reservations, idempotency, and errors."
+tag: "NEW"
+---
+
+NoctNode's model inference endpoints pass native protocols through unchanged: request payloads, client tool calls, and SSE streaming events remain native with no protocol translation, automatic model fallback, or implicit retries.
+
+## Base URLs and authentication
+
+External inference endpoints accept **model keys only** (prefix `nn_mk_`). Personal API keys (`nn_pat_`), local agent keys, and browser sessions cannot be used here. Create a key in **Model API → Model keys** and store it in `NOCTNODE_MODEL_API_KEY`.
+
+| Endpoint | URL | Authentication |
+| --- | --- | --- |
+| List models | `GET https://console.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| OpenAI Chat Completions | `POST https://console.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| Anthropic Messages | `POST https://console.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` or `Authorization: Bearer` (choose one) |
+
+<Note>
+  When using the **official OpenAI SDK**, set `base_url` to `https://console.noctnode.com/v1`. When using the **official Anthropic SDK**, set `base_url` to `https://console.noctnode.com` (the SDK appends `/v1/messages` automatically).
+</Note>
+
+## List available models
+
+Call `GET /v1/models` to retrieve all published, callable model IDs in OpenAI-compatible format:
+
+```bash
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+  "https://console.noctnode.com/v1/models"
+```
+
+To inspect display names, per-1M-token rates, and context limits programmatically, call `GET https://console.noctnode.com/api/v1/models/catalog` with a personal API key.
+
+## OpenAI native protocol (Chat Completions)
+
+`POST /v1/chat/completions` supports standard responses, SSE streaming, and client tool calling.
+
+<Warning>
+  For streaming requests (`"stream": true`), you **must include `"stream_options": {"include_usage": true}`** so final token usage is reported for immediate settlement.
+</Warning>
+
+<Tabs sync={false}>
+  <Tab title="Python (OpenAI SDK)">
+    ```python
+    import os
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
+        base_url="https://console.noctnode.com/v1",
+    )
+
+    stream = client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[{"role": "user", "content": "Introduce NoctNode in one sentence."}],
+        max_tokens=1024,
+        stream=True,
+        stream_options={"include_usage": True},
+    )
+
+    for chunk in stream:
+        if chunk.choices and chunk.choices[0].delta.content:
+            print(chunk.choices[0].delta.content, end="", flush=True)
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl --fail-with-body -sS -N \
+      -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "gpt-4.1-mini",
+        "messages": [{"role": "user", "content": "Hello"}],
+        "max_tokens": 1024,
+        "stream": true,
+        "stream_options": {"include_usage": true}
+      }' \
+      "https://console.noctnode.com/v1/chat/completions"
+    ```
+  </Tab>
+</Tabs>
+
+## Anthropic native protocol (Messages)
+
+`POST /v1/messages` passes native Anthropic Messages payloads through unchanged, supporting streaming, prompt caching, and client tool calling. Requests must satisfy:
+
+- Include header `anthropic-version: 2023-06-01`
+- Include a positive integer `max_tokens` in the JSON body
+- `anthropic-beta` headers are not accepted at this time
+
+<Tabs sync={false}>
+  <Tab title="Python (Anthropic SDK)">
+    ```python
+    import os
+    import anthropic
+
+    client = anthropic.Anthropic(
+        api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
+        base_url="https://console.noctnode.com",
+    )
+
+    with client.messages.stream(
+        model="claude-sonnet-4-6",
+        max_tokens=1024,
+        messages=[{"role": "user", "content": "Introduce NoctNode in one sentence."}],
+    ) as stream:
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl --fail-with-body -sS -N \
+      -H "x-api-key: ${NOCTNODE_MODEL_API_KEY}" \
+      -H "anthropic-version: 2023-06-01" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "claude-sonnet-4-6",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "Hello"}],
+        "stream": true
+      }' \
+      "https://console.noctnode.com/v1/messages"
+    ```
+  </Tab>
+</Tabs>
+
+## Request constraints and pass-through behavior
+
+- **Payload format**: Uncompressed `application/json`, up to **1 MiB** per request.
+- **Single-candidate and tool calls**: Standard text completions and client tool calling are supported; tools are executed by your client, not the platform.
+- **Prompt caching**: Explicit cache-control requests are accepted only when the target model has published cache write and read rates for that tier.
+- **Streaming error handling**: A streaming call may return HTTP `200` headers before encountering an in-stream error or disconnect. Always inspect stream error events and confirm final `outcome` and `status` in [Requests](/en/guide/model-keys#review-model-usage-and-requests).
+
+## Reservations and settlement
+
+Every inference request follows a transparent pre-authorization and settlement flow:
+
+1. **Validation and limits**: Validates the model key, published model availability, account rate/concurrency limits, and any per-key USD spend cap.
+2. **Wallet reservation**: Reserves an upper-bound amount from your USD wallet using the active price version, the model's max input limit, and your requested `max_tokens` (or the model's max output limit when omitted). Call `POST /api/v1/models/quote` first to preview `reserved_usd` without reserving funds.
+3. **Exact settlement and refund**: Once actual token usage is returned, NoctNode calculates exact input, output, cache hit, and cache write charges and immediately refunds any unused reservation to your wallet.
+4. **Safety release**: Requests rejected before forwarding or failing with no usage are refunded in full. If an interrupted stream leaves usage unconfirmed, the reservation is released automatically after timeout (10 minutes after end, or 15 minutes after creation for interrupted unfinished calls).
+
+## Request tracing and idempotency
+
+- **Request ID (`X-Request-ID`)**: Every inference response includes an `X-Request-ID` header (Messages also returns the same value in `request-id`). Paste this ID in **Model API → Requests** to inspect exact charges and settlement details.
+- **Idempotency (`Idempotency-Key`)**: Optionally pass 1–128 printable non-whitespace ASCII characters as `Idempotency-Key`. Repeating the same key and payload under the same user, key, and protocol returns HTTP `409` with `X-Original-Request-ID` and `X-Original-Request-Status` headers without re-running inference or double-charging. Reusing a key with different parameters returns a conflict.
+
+## Rate limits and status codes
+
+All model keys and Playground usage under your account share per-minute request (RPM, default 120) and concurrency (default 8) limits. Accounts with 3 pending unconfirmed calls pause new inference until those settle.
+
+| HTTP status | Meaning and action | Charged? |
+| --- | --- | --- |
+| `200` | Request accepted (for streams, verify in-stream events and final request record). | By actual tokens |
+| `401` | Missing, invalid, expired, or revoked model key. | No |
+| `402` | `insufficient_balance` (low USD wallet balance) or `model_key_quota_exceeded` (key spend cap reached). | No |
+| `403` | Model inference not enabled on your account, or a personal API key was used on `/v1/*`. | No |
+| `404` | Model not found or not published; verify callable IDs with `GET /v1/models`. | No |
+| `409` | Idempotency match or parameter conflict; check `X-Original-Request-ID`. | No duplicate charge |
+| `422` | Invalid request payload (e.g., streaming Chat missing `stream_options.include_usage=true`, or Messages missing `max_tokens` / `anthropic-version`). | No |
+| `429` | Account RPM, concurrency, or pending-settlement limit reached; retry shortly. | No |
+| `502` / `504` | Upstream error or timeout; settled only if confirmed usage exists, otherwise refunded. | Only on confirmed usage |
+| `503` | Model pricing or service temporarily unavailable. | No |
+
+## Model catalog, key, and usage endpoints (`/api/v1`)
+
+To query published pricing, manage model keys, or pull request logs from scripts, authenticate with a personal API key (`Authorization: Bearer <NOCTNODE_API_KEY>`) against `https://console.noctnode.com/api/v1`:
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /models/catalog`, `GET /models/catalog/{id}` | List published models with pricing details and context limits. |
+| `POST /models/quote` | Send `model` and optional `max_tokens` to preview active pricing and `reserved_usd` without reserving balance. |
+| `GET /models/keys`, `POST /models/keys` | List personal model keys or create a new key (`name`, optional `expires_at` and `quota_micros`); plaintext `token` is returned once. |
+| `PATCH /models/keys/{id}`, `DELETE /models/keys/{id}` | Update name or spend cap (`quota_micros: null` removes the cap), or revoke immediately. |
+| `GET /models/requests` | List your calls in reverse chronological order. Supports `limit` (default 20, max 100), `cursor` (pass the previous `next_cursor`), `q` (fuzzy search by request ID, model, or key), `id` (exact UUID across any date range with price snapshot), `model`, `key_id`, `source`, `protocol`, `outcome`, `status`, `from`, and `before` (defaults to last 7 days, max 31 consecutive days). |
+
+<Note>
+  `GET /models/requests` uses cursor pagination (`cursor` / `next_cursor`) and does not accept `offset`. If a broad query times out, narrow the `from`–`before` window or add a model or key filter.
+</Note>

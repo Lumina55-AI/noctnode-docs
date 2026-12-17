@@ -30,7 +30,14 @@ NoctNode only displays the card brand, last four digits, and expiry date (flaggi
 ## Search, filter, and export billing records
 
 - **Recharge history**: Search by order ID or prefix and combine filters for **Order status**, **Date range** (with presets for Today, Yesterday, Last 7 days, Last 30 days, This month, and Last month), and **Amount range (USD)**. Expand any order for full order ID, channel, paid/credited timestamps, and related transaction reference, and click **Download CSV** to export.
-- **Wallet ledger**: Lists every top-up, instance prepayment charge, refund, and account adjustment with post-transaction balance, with filtering and CSV export.
+- **Wallet ledger**: Lists every top-up, instance prepayment/refund, paired Model API net charge, and account adjustment with post-transaction balance, with source category filters (**All / Top-ups & adjustments / Compute / Model API**) and CSV export. Model API pre-authorizations and refunds pair into a single net-charge row that expands for full audit details and links straight to [Model requests](/en/guide/model-keys#review-model-usage-and-requests).
+
+## How Model API is billed
+
+Model inference (both external API calls and the online Playground) also bills directly from your USD wallet based on **actual token usage**:
+
+- **Reserve first, refund unused immediately**: Before forwarding a request, NoctNode reserves an upper-bound amount based on the active price version, max input limit, and requested `max_tokens`. Once real token usage returns, exact input, output, cache hit, and cache write costs settle and unused credit is refunded immediately.
+- **Per-key spend caps**: Assign an optional USD cap to any model key so scripts or apps stop cleanly once they hit their budget. See [Model keys and usage](/en/guide/model-keys).
 
 ## How instances are billed
 

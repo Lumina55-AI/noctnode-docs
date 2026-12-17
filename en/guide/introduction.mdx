@@ -3,7 +3,7 @@ title: "About NoctNode"
 description: "Learn how NoctNode handles CPU and GPU compute, billing, AI workflows, and workspace access."
 ---
 
-NoctNode provides on-demand CPU and GPU instances. Browse live capacity in available regions, review the preinstalled environment bound to each configuration, connect over SSH or the web terminal, and speed up routine tasks with built-in **NoctNode AI** or local **AI agents**.
+NoctNode provides on-demand CPU and GPU instances alongside pay-per-token Model APIs. Browse live compute capacity, launch instances over SSH or the web terminal, call published LLMs via the **Models** marketplace, **Playground**, and native OpenAI/Anthropic endpoints, or manage compute and model keys with **NoctNode AI** and local **AI agents**.
 
 <Columns cols={2}>
   <Card title="Run workloads" icon="cpu" href="/en/guide/environments">
@@ -12,11 +12,11 @@ NoctNode provides on-demand CPU and GPU instances. Browse live capacity in avail
   <Card title="Control spend" icon="wallet" href="/en/guide/billing">
     Wallets are denominated in USD. Instances are priced hourly, settled per second, and retain disks free for two hours on low balance.
   </Card>
-  <Card title="Secure your account" icon="shield" href="/en/guide/security">
-    Use email or Google sign-in, two-factor authentication, session controls, scoped API keys, and SSH public keys.
+  <Card title="Call Model APIs" icon="layers" href="/en/guide/models">
+    Use native OpenAI and Anthropic endpoints, chat live in the Playground, and issue USD-capped model keys.
   </Card>
-  <Card title="Built-in assistant and local agents" icon="sparkles" href="/en/guide/assistant">
-    Ask NoctNode AI to look up docs, inventory, and billing or approve instance cards — or connect local agents like Claude Code.
+  <Card title="Built-in assistant and local agents" icon="message-square" href="/en/guide/assistant">
+    Ask NoctNode AI to look up docs, stock, model pricing, and billing or approve instance and key cards — or connect local agents like Claude Code.
   </Card>
 </Columns>
 
@@ -34,7 +34,8 @@ Follow the [Quickstart](/en/guide/getting-started) to launch your first instance
 | --- | --- | --- |
 | Run scripts, data prep, or general workloads | Pick a [CPU plan](/en/guide/environments) by cores and RAM, then work in the [web terminal](/en/guide/ssh#use-the-web-terminal) or SSH. | Back up outputs off the instance, then [destroy it](/en/guide/instances#destroy-an-instance). |
 | Train or evaluate models on GPUs | [Choose a GPU](/en/guide/environments) after checking per-card VRAM, card count, total CPU/RAM, image, and disk. | Connect over SSH, verify devices, and back up checkpoints and logs regularly. |
-| Query docs, stock, or deploy from chat | Open [NoctNode AI](/en/guide/assistant) to inspect stock and spend or approve creation and destruction cards. | Expand tool calls to verify details, then back up and destroy idle instances. |
+| Call LLMs or test prompts live | Compare rates and context limits in [Models](/en/guide/models), chat in the Playground, or issue an `nn_mk_` key in [Model keys](/en/guide/model-keys). | Review token breakdowns and settled net charges in **Requests** or **Wallet ledger**. |
+| Query docs, stock, or deploy from chat | Open [NoctNode AI](/en/guide/assistant) to inspect stock, model pricing, and spend, or approve instance and model key cards. | Expand tool calls to verify details, then back up and destroy idle instances. |
 | Manage compute from a local coding agent | Follow [Connect AI agents](/en/guide/agents) to authorize Claude Code, Cursor, Codex, or Pi with a browser short code. | Confirm every quote before deploying, and revoke keys in **Keys** when retiring a device. |
 | Automate with scripts or CI | Create a least-privilege API key and follow the [API reference](/en/reference/api) to quote and deploy idempotently. | Keep request IDs for troubleshooting and store keys in your local credential store. |
 

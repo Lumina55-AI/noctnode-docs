@@ -3,7 +3,7 @@ title: "认识星夜算力"
 description: "了解星夜算力的计算方式、计费规则、AI 能力与功能入口。"
 ---
 
-星夜算力（NoctNode）提供可按需创建的 CPU 和 GPU 实例。你可以在可用区域中核对实时库存与规格绑定的预装镜像，在实例内安装依赖并运行任务，通过 SSH 或网页终端管理环境，也可以借助内置 **NoctNode AI** 或本机 **AI Agent** 完成查询与实例部署。
+星夜算力（NoctNode）提供按需创建的 CPU / GPU 算力实例与按 Token 计费的模型 API。你可以在可用区域核对实时库存、启动实例并通过 SSH 或网页终端运行任务，也可以直接通过 **模型广场 / Playground** 与 OpenAI、Anthropic 原生接口调用主流大模型，或借助内置 **NoctNode AI** 与本机 **AI Agent** 管理算力和模型密钥。
 
 <Columns cols={2}>
   <Card title="运行任务" icon="cpu" href="/guide/environments">
@@ -12,11 +12,11 @@ description: "了解星夜算力的计算方式、计费规则、AI 能力与功
   <Card title="控制费用" icon="wallet" href="/guide/billing">
     钱包以 USD 计价。实例按小时标价、按实际运行秒数结算，欠费时免费保留磁盘两小时。
   </Card>
-  <Card title="保护账户" icon="shield" href="/guide/security">
-    支持邮箱与 Google 登录、两步验证、会话管理、细粒度 API 密钥与 SSH 公钥管理。
+  <Card title="调用大模型 API" icon="layers" href="/guide/models">
+    通过 OpenAI 与 Anthropic 原生协议调用已上架模型，支持 Playground 在线试聊与独立配额密钥。
   </Card>
-  <Card title="内置助手与本机 Agent" icon="sparkles" href="/guide/assistant">
-    在控制台使用 NoctNode AI 查文档、看账单并通过确认卡操作实例，或接入 Claude Code 等本机 Agent。
+  <Card title="内置助手与本机 Agent" icon="message-square" href="/guide/assistant">
+    在控制台使用 NoctNode AI 查文档、库存、模型价格与账单，通过确认卡操作实例与模型密钥，或接入 Claude Code 等本机 Agent。
   </Card>
 </Columns>
 
@@ -34,7 +34,8 @@ description: "了解星夜算力的计算方式、计费规则、AI 能力与功
 | --- | --- | --- |
 | 验证脚本、处理表格或通用计算 | 从 [CPU 套餐](/guide/environments)按核数和内存选规格，在[网页终端](/guide/ssh#使用网页终端)或 SSH 中执行。 | 将输出保存到实例之外，再[销毁实例](/guide/instances#销毁实例)。 |
 | 训练模型或验证推理 | [选择 GPU](/guide/environments)时核对单卡显存、卡数、总 CPU/内存、预装镜像与数据盘。 | 用 SSH 连接并检查设备，定期把权重和日志备份到实例外。 |
-| 在控制台对话查询或辅助部署 | 打开 [NoctNode AI](/guide/assistant) 查文档、库存与费用，或通过确认卡创建与销毁实例。 | 展开工具结果核对参数，实例用完后及时备份并销毁。 |
+| 调用大模型或在线试聊 | 在[模型广场](/guide/models)对比单价与上下文，直接用 Playground 试聊，或在[模型密钥](/guide/model-keys)创建带配额的 `nn_mk_` 密钥接入。 | 在**调用记录**或**钱包流水**核对 Token 用量与实时结算退差。 |
+| 在控制台对话查询或辅助部署 | 打开 [NoctNode AI](/guide/assistant) 查文档、库存、模型价格与费用，或通过确认卡管理实例与模型密钥。 | 展开工具结果核对参数，实例用完后及时备份并销毁。 |
 | 用本机 AI Coding Agent 管理算力 | 按[连接 AI Agent](/guide/agents) 通过浏览器短码接入 Claude Code、Cursor、Codex 或 Pi。 | 每次创建或销毁前核对报价，停用设备时到**密钥**页撤销授权。 |
 | 在脚本或 CI 中调用接口 | 创建最小权限的个人 API 密钥，按 [API 参考](/reference/api) 先报价再携带幂等键创建。 | 记录请求编号与业务结果，密钥保存在本机凭据存储中。 |
 

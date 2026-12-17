@@ -1,0 +1,181 @@
+---
+title: "模型推理 API"
+description: "通过 OpenAI Chat Completions 与 Anthropic Messages 原生协议调用星夜算力大模型，掌握认证、流式输出、预扣结算、幂等键与错误排查。"
+tag: "NEW"
+---
+
+星夜算力模型推理接口采用原生协议透传设计：请求体、工具调用与 SSE 流式事件均保留原生格式，不做协议转换、不自动切换模型、不隐式重试。
+
+## 基础地址与认证
+
+外部推理调用**仅接受模型密钥**（前缀 `nn_mk_`），不能使用个人 API 密钥（`nn_pat_`）、本机 Agent 密钥或浏览器会话代替。请先在控制台**模型 API → 模型密钥**创建密钥，并写入环境变量 `NOCTNODE_MODEL_API_KEY`。
+
+| 接口 | 基础地址 / 完整路径 | 认证方式 |
+| --- | --- | --- |
+| 模型列表 | `GET https://console.noctnode.com/v1/models` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| OpenAI 原生对话 | `POST https://console.noctnode.com/v1/chat/completions` | `Authorization: Bearer <NOCTNODE_MODEL_API_KEY>` |
+| Anthropic 原生对话 | `POST https://console.noctnode.com/v1/messages` | `x-api-key: <NOCTNODE_MODEL_API_KEY>` 或 `Authorization: Bearer`（二选一） |
+
+<Note>
+  使用 **OpenAI 官方 SDK** 时，将 `base_url` 设为 `https://console.noctnode.com/v1`；使用 **Anthropic 官方 SDK** 时，将 `base_url` 设为 `https://console.noctnode.com`（SDK 会自动追加 `/v1/messages`）。
+</Note>
+
+## 获取可用模型列表
+
+调用 `GET /v1/models` 获取当前所有已上架、可直接用于推理的模型 ID（OpenAI 兼容格式）：
+
+```bash
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+  "https://console.noctnode.com/v1/models"
+```
+
+如需同时查看每个模型的展示名称、每百万 Token 价格与上下文限制，请使用个人 API 密钥调用管理接口 `GET https://console.noctnode.com/api/v1/models/catalog`。
+
+## OpenAI 原生协议（Chat Completions）
+
+`POST /v1/chat/completions` 支持普通响应、SSE 流式响应与客户端工具调用（Tool Calling）。
+
+<Warning>
+  发起流式请求（`"stream": true`）时，**必须同时传入 `"stream_options": {"include_usage": true}`**，以便平台接收完整 Token 用量并即时完成结算。
+</Warning>
+
+<Tabs sync={false}>
+  <Tab title="Python (OpenAI SDK)">
+    ```python
+    import os
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
+        base_url="https://console.noctnode.com/v1",
+    )
+
+    stream = client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[{"role": "user", "content": "用一句话介绍星夜算力"}],
+        max_tokens=1024,
+        stream=True,
+        stream_options={"include_usage": True},
+    )
+
+    for chunk in stream:
+        if chunk.choices and chunk.choices[0].delta.content:
+            print(chunk.choices[0].delta.content, end="", flush=True)
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl --fail-with-body -sS -N \
+      -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "gpt-4.1-mini",
+        "messages": [{"role": "user", "content": "你好"}],
+        "max_tokens": 1024,
+        "stream": true,
+        "stream_options": {"include_usage": true}
+      }' \
+      "https://console.noctnode.com/v1/chat/completions"
+    ```
+  </Tab>
+</Tabs>
+
+## Anthropic 原生协议（Messages）
+
+`POST /v1/messages` 原生透传 Anthropic Messages 协议，支持流式输出、提示词缓存与客户端工具调用。请求须满足：
+
+- 携带请求头 `anthropic-version: 2023-06-01`
+- 请求体包含正整数 `max_tokens`
+- 暂不接受 `anthropic-beta` 请求头
+
+<Tabs sync={false}>
+  <Tab title="Python (Anthropic SDK)">
+    ```python
+    import os
+    import anthropic
+
+    client = anthropic.Anthropic(
+        api_key=os.environ["NOCTNODE_MODEL_API_KEY"],
+        base_url="https://console.noctnode.com",
+    )
+
+    with client.messages.stream(
+        model="claude-sonnet-4-6",
+        max_tokens=1024,
+        messages=[{"role": "user", "content": "用一句话介绍星夜算力"}],
+    ) as stream:
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl --fail-with-body -sS -N \
+      -H "x-api-key: ${NOCTNODE_MODEL_API_KEY}" \
+      -H "anthropic-version: 2023-06-01" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "claude-sonnet-4-6",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "你好"}],
+        "stream": true
+      }' \
+      "https://console.noctnode.com/v1/messages"
+    ```
+  </Tab>
+</Tabs>
+
+## 请求约束与透传规则
+
+- **请求体格式**：仅接受未压缩的 `application/json`，单次请求体上限为 **1 MiB**。
+- **单候选与工具调用**：支持标准文本输出与客户端工具调用；平台不代替客户端执行工具。
+- **提示词缓存**：显式使用缓存控制参数时，仅当目标模型具备对应期限的缓存写价与读价时才会受理。
+- **流式响应错误处理**：流式请求可能在返回 HTTP `200` 响应头后才发生中断或错误，客户端应同时检查流内错误事件，并以[调用记录](/guide/model-keys#查看模型调用记录)中的最终 `outcome` 与 `status` 为准。
+
+## 预扣与实时结算
+
+每次推理请求均经过清晰的预扣与结算流程，确保计费精确、账务可核对：
+
+1. **校验与限流**：校验模型密钥、模型可用性、账号限流、并发与单密钥 USD 消费配额。
+2. **钱包预扣**：按受理时生效的价格版本、模型最大输入上限与请求 `max_tokens`（省略时取模型最大输出上限）计算最大预扣金额，从 USD 钱包预扣。如需提前测算预扣上限，可先调用 `POST /api/v1/models/quote`（只报价不扣款）。
+3. **实时结算退差**：上游返回实际 Token 用量后，按输入、输出、缓存命中与缓存创建精确计费，并立即将未用预扣款退回钱包。
+4. **异常保护**：转发前被拒绝或明确无用量失败的请求会全额退款；若发生异常中断导致用量暂不可确认，预扣会短暂保留并在核对超时（结束后 10 分钟 / 未完成调用创建后 15 分钟）后自动全额释放。
+
+## 请求追踪与幂等重试
+
+- **请求编号（`X-Request-ID`）**：每次推理响应均返回 `X-Request-ID` 响应头（Messages 接口同时返回同值的 `request-id`）。你可以在控制台**模型 API → 调用记录**直接按该编号查询精确费用与结算状态。
+- **幂等键（`Idempotency-Key`）**：可选传入 1–128 位可打印非空格 ASCII 字符作为 `Idempotency-Key`。同一用户、密钥与协议下重复提交相同的幂等键和请求体时，平台不会重复推理或扣款，而是返回 HTTP `409`，并在响应头 `X-Original-Request-ID` 与 `X-Original-Request-Status` 中返回原请求编号及结算状态。使用同一幂等键提交不同参数会返回冲突。
+
+## 限额与常见状态码
+
+同一账号下的所有模型密钥与在线 Playground 共享每分钟请求数（RPM，默认 120）与并发上限（默认 8），且同一账号累计达到 3 笔待核对请求时会暂停受理新推理。
+
+| HTTP 状态 | 含义与处理方式 | 是否扣费 |
+| --- | --- | --- |
+| `200` | 请求已受理（流式请求仍需检查流内事件与最终调用记录）。 | 按实际 Token 结算 |
+| `401` | 模型密钥缺失、无效、已过期或已撤销。 | 不扣费 |
+| `402` | `insufficient_balance`（USD 钱包余额不足）或 `model_key_quota_exceeded`（该密钥已达配额上限）。 | 不扣费 |
+| `403` | 账号未开通模型推理权限，或误用个人 API 密钥调用推理路径。 | 不扣费 |
+| `404` | 目标模型不存在或当前未上架，请先调用 `GET /v1/models` 核对可用 ID。 | 不扣费 |
+| `409` | 幂等键命中已有请求或同键异参，按响应头 `X-Original-Request-ID` 核对原调用。 | 不重复扣费 |
+| `422` | 参数校验失败（例如流式 Chat 缺少 `stream_options.include_usage=true`、Messages 缺少 `max_tokens` 或版本头）。 | 不扣费 |
+| `429` | 触发 RPM、并发或待核对上限，稍候再试。 | 不扣费 |
+| `502` / `504` | 模型上游异常或超时，按已确认用量结算，无用量证据时自动退款。 | 视实际用量而定 |
+| `503` | 模型定价或服务暂不可用。 | 不扣费 |
+
+## 模型目录、密钥与用量管理接口（`/api/v1`）
+
+如需通过脚本或自动化工具查询价格、管理模型密钥或拉取调用记录，请使用个人 API 密钥（`Authorization: Bearer <NOCTNODE_API_KEY>`）调用控制台同域接口 `https://console.noctnode.com/api/v1`：
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /models/catalog`、`GET /models/catalog/{id}` | 获取所有已上架模型、价格明细与上下文限制。 |
+| `POST /models/quote` | 传入 `model` 与可选 `max_tokens`，返回当前价格版本与最大预扣金额 `reserved_usd`（不扣费）。 |
+| `GET /models/keys`、`POST /models/keys` | 分页列出个人模型密钥；创建新密钥（支持 `name`、`expires_at`、`quota_micros`），明文 `token` 仅返回一次。 |
+| `PATCH /models/keys/{id}`、`DELETE /models/keys/{id}` | 修改密钥名称或配额（`quota_micros` 传 `null` 取消限制）；立即撤销密钥。 |
+| `GET /models/requests` | 按时间倒序查询本人调用与结算记录。支持 `limit`（默认 20、最大 100）、`cursor`（游标分页，传入上一页返回的 `next_cursor`）、`q`（模糊搜索请求编号、模型或密钥）、`id`（精确 UUID 跨日期查详情与价格快照）、`model`、`key_id`、`source`、`protocol`、`outcome`、`status`、`from`、`before`（默认近 7 天，单次最多连续 31 天）。 |
+
+<Note>
+  `GET /models/requests` 使用游标分页（`cursor` / `next_cursor`），不再接受 `offset`。若查询时间跨度较大导致超时，请缩短 `from` 至 `before` 区间或补充模型/密钥筛选条件。
+</Note>

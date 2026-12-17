@@ -1,11 +1,11 @@
 ---
 title: "星夜算力文档"
-description: "部署 CPU 与 GPU 算力实例，接入本机 AI Agent，并管理 SSH、计费与 API。"
+description: "部署 CPU 与 GPU 算力实例，调用 OpenAI / Anthropic 原生模型 API，并管理 SSH、计费与 AI Agent。"
 ---
 
 <div className="nn-home">
 
-星夜算力（NoctNode）是面向开发、训练与推理任务的按需云算力平台。你可以按需启动 <Tooltip headline="CPU 实例" tip="固定核心数、内存、系统盘与数据盘的通用实例，适合开发调试与数据处理。">CPU 实例</Tooltip> 与 <Tooltip headline="GPU 实例" tip="按套餐和卡数配置加速卡，可选配额外数据盘，适合模型训练与推理部署。">GPU 实例</Tooltip>，支持 <Tooltip headline="按秒计费" tip="按小时展示单价，运行时按实际秒数结算，销毁后退回未使用的预付款。">按秒计费</Tooltip>、SSH 与网页终端直连，也可通过内置 NoctNode AI 或本机 AI Agent 高效管理算力。
+星夜算力（NoctNode）是面向开发、训练与推理任务的云算力与模型服务平台。你可以按需启动 <Tooltip headline="CPU 实例" tip="固定核心数、内存、系统盘与数据盘的通用实例，适合开发调试与数据处理。">CPU 实例</Tooltip> 与 <Tooltip headline="GPU 实例" tip="按套餐和卡数配置加速卡，可选配额外数据盘，适合模型训练与推理部署。">GPU 实例</Tooltip>，支持 <Tooltip headline="按秒计费" tip="按小时展示单价，运行时按实际秒数结算，销毁后退回未使用的预付款。">按秒计费</Tooltip>、SSH 与网页终端直连；也可以通过**模型 API** 原生调用主流大模型，并借助内置 NoctNode AI 或本机 AI Agent 高效管理算力与密钥。
 
 ## 快速开始使用
 
@@ -19,11 +19,11 @@ description: "部署 CPU 与 GPU 算力实例，接入本机 AI Agent，并管�
   <Card title="创建与管理实例" icon="server" href="/guide/instances" horizontal className="nn-home-card">
     掌握实例状态、自动同步、欠费保留与销毁结算流程。
   </Card>
-  <Card title="SSH 与网页终端" icon="terminal" href="/guide/ssh" horizontal className="nn-home-card">
-    配置多把 SSH 公钥免密登录，或在浏览器直连网页终端。
+  <Card title="模型广场与 Playground" icon="layers" href="/guide/models" horizontal className="nn-home-card">
+    浏览已上架大模型与百万 Token 定价，在线试聊或复制原生接入代码。
   </Card>
-  <Card title="账户与密钥安全" icon="key-round" href="/guide/security" horizontal className="nn-home-card">
-    配置两步验证、细粒度 API 密钥权限与 SSH 公钥管理。
+  <Card title="模型密钥与用量" icon="key-round" href="/guide/model-keys" horizontal className="nn-home-card">
+    创建带有效期和 USD 消费配额的模型密钥，核对每笔调用的 Token 与费用。
   </Card>
   <Card title="连接 AI Agent" icon="bot" href="/guide/agents" horizontal className="nn-home-card">
     通过短码授权接入 Claude Code、Cursor、Codex 等本机 Agent。
@@ -35,6 +35,14 @@ description: "部署 CPU 与 GPU 算力实例，接入本机 AI Agent，并管�
 实例进入运行状态后，在**我的实例 → 实例详情**复制登录命令或打开网页终端；需要自动化编排时，可直接使用最小权限个人 API 密钥调用同域接口，先报价再创建。
 
 <CodeGroup>
+```bash 调用模型 API
+curl --fail-with-body -sS \
+  -H "Authorization: Bearer ${NOCTNODE_MODEL_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"你好"}],"max_tokens":512}' \
+  "https://console.noctnode.com/v1/chat/completions"
+```
+
 ```bash SSH 登录
 # 将端口和地址替换为实例详情中的实际值
 ssh -p 2222 work@203.0.113.10
@@ -79,13 +87,13 @@ curl --fail-with-body -sS \
 
 <Columns cols={3} className="nn-home-grid">
   <Card title="钱包与账单" icon="wallet" href="/guide/billing" horizontal className="nn-home-card">
-    使用 Stripe、微信支付或支付宝充值，保存银行卡并导出 CSV 账单。
+    使用 Stripe、微信支付或支付宝充值，按来源筛选流水并导出 CSV 账单。
   </Card>
-  <Card title="NoctNode AI" icon="sparkles" href="/guide/assistant" horizontal className="nn-home-card">
-    在控制台查询文档、算力库存与账单，通过确认卡直接创建或销毁实例。
+  <Card title="NoctNode AI" icon="message-square" href="/guide/assistant" horizontal className="nn-home-card">
+    在控制台查询文档、库存、模型价格与账单，通过确认卡管理实例与模型密钥。
   </Card>
-  <Card title="API 使用参考" icon="code-2" href="/reference/api" horizontal className="nn-home-card">
-    了解 Bearer 认证、报价与幂等创建、分页筛选及错误码排查。
+  <Card title="模型推理 API" icon="code-2" href="/reference/model-api" horizontal className="nn-home-card">
+    OpenAI 与 Anthropic 原生透传、流式用量、预扣结算与错误码参考。
   </Card>
 </Columns>
 

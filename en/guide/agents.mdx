@@ -4,7 +4,7 @@ description: "Connect local AI coding agents such as Claude Code, Cursor, Codex,
 tag: "NEW"
 ---
 
-NoctNode lets you connect trusted local AI coding agents — including **Claude Code**, **Cursor**, **Codex**, and **Pi** — to your account using a browser short-code flow. Once connected, your agent can check your wallet balance, browse live compute availability, quote instances, and create or destroy instances with your explicit approval.
+NoctNode lets you connect trusted local AI coding agents — including **Claude Code**, **Cursor**, **Codex**, and **Pi** — to your account using a browser short-code flow. Once connected, your agent can check your wallet balance, browse live compute availability and model pricing, inspect model usage, manage model keys, and quote, create, or destroy instances with your explicit approval.
 
 <Warning>
   Authorize trusted personal devices only. The issued key is valid for **7 days (168 hours)**, includes all delegable personal permissions on your account, and has no separate budget cap. **Expiring or revoking access does not stop running instances from accruing charges.**
@@ -41,8 +41,8 @@ Before starting, confirm your account and local machine meet these requirements:
 ## Scope and security boundaries
 
 - **Lifetime**: Valid for **7 days (168 hours)** from issuance. After expiry, the next business command starts a fresh short-code sign-in and never replays a previous write automatically.
-- **Included permissions**: Granted as the intersection of your account's current effective permissions and delegable personal permissions — potentially covering profile, sessions, SSH public keys, wallet, payments, personal activity, and instance management. Existing keys do not automatically gain permissions added to your account later.
-- **Excluded permissions**: API key management permissions are **never** granted (an agent cannot create or revoke API keys).
+- **Included permissions**: Granted as the intersection of your account's current effective permissions and delegable personal permissions — potentially covering profile, sessions, SSH public keys, wallet, payments, personal activity, instance management, model catalog/request reads, and model key management. Existing keys do not automatically gain permissions added to your account later.
+- **Excluded permissions**: Personal API key (`nn_pat_`) management permissions are **never** granted (an agent cannot create or revoke personal API keys).
 - **Security notice**: The issued credential carries your delegable personal permissions (including reading instance login credentials and requesting top-ups with saved payment methods). Authorize trusted personal devices only.
 
 ## What the agent helper can do
@@ -56,7 +56,9 @@ With the official skill installed, the local helper supports:
 | Quote | Generate a full quote for a CPU plan or GPU plan, count, and optional extra disk without charging or reserving capacity. | No |
 | Create instance | Submit a confirmed quote to create a paid instance after reviewing specs, image, disk, hourly USD rate, first-hour prepayment, and automatic renewal. | **Yes (every time)** |
 | Destroy instance | Permanently delete a specific instance and its data after confirming the exact instance name, full ID, and data-loss warning. | **Yes (separately)** |
-| Forget local record | `forget` removes only the local copy in your system credential store; it does not revoke the platform key or stop instances. | — |
+| Models and usage | List published models and per-1M-token pricing (`models`), cursor-paginate personal model requests (`model-requests`), and list model keys (`model-keys`). | No |
+| Manage model keys | Create, rename/update USD caps, or revoke model keys (`model-key-create`, `model-key-update`, `model-key-revoke`). New key expiry defaults to and is capped by the current agent authorization; one-time secrets are stored directly in your OS keyring rather than printed in chat. | **Yes (every time)** |
+| Forget local record | `forget` removes only the local copy in your system credential store; it does not revoke the platform key, stop instances, or revoke issued model keys. | — |
 
 <Note>
   The official helper does not manage SSH public keys, open the web terminal, or submit recharges. Use the Console directly for those actions.
@@ -70,7 +72,7 @@ To disconnect a device:
 
 1. Open **Keys → API keys**, locate the matching `Agent · …` entry, and select **Revoke**. Access ends immediately and cannot be undone.
 2. Optionally remove the local record in that device's agent environment.
-3. Review **My instances** and **Keys → SSH public keys**. **Revoking a key or letting it expire does not stop instance billing or remove existing SSH keys.**
+3. Review **My instances**, **Model keys**, and **Keys → SSH public keys**. **Revoking an agent key or letting it expire does not stop instance billing, does not cascade-revoke issued model keys, and does not remove existing SSH keys.**
 
 ## Common questions
 

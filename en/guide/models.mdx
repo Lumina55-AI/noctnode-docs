@@ -1,0 +1,65 @@
+---
+title: "Model marketplace and Playground"
+description: "Browse published models, review per-million-token pricing and context limits, chat live in the Playground, or copy native API snippets."
+tag: "NEW"
+---
+
+NoctNode **Model API** provides pay-per-token model inference billed directly from your USD wallet. Browse published models in the **Models** marketplace, test prompts live in the **Playground** without creating a key, or copy native OpenAI and Anthropic code snippets for your scripts, apps, and agents.
+
+## Browse the model marketplace
+
+Open **Model API → Models** in the Console sidebar to search published models by name, model ID, or description and filter by provider. Each card shows:
+
+- **Model name and provider**: Quickly identify model families and the exact public model ID used in API requests.
+- **Input / output pricing**: Shown consistently in **USD per 1M tokens**. Open a model to inspect cache read/write rates and tiered input pricing when applicable.
+- **Max context window**: The maximum input token limit supported per request.
+
+Select any card to open the model workspace and switch between **API** and **Playground** in the top bar.
+
+## Copy ready-to-run API snippets
+
+The model detail page opens on the **API** view by default with every parameter you need:
+
+- **Base URL**:
+  - OpenAI native protocol (Chat Completions): `https://console.noctnode.com/v1`
+  - Anthropic native protocol (Messages): `https://console.noctnode.com` (official SDKs append `/v1/messages` automatically)
+- **Model ID**: Copy the exact public model ID with one click.
+- **Protocol and language snippets**: Toggle between **OpenAI** and **Anthropic** protocols and **Python** or **cURL** examples. Snippets read your key from `NOCTNODE_MODEL_API_KEY` rather than hardcoding secrets.
+
+<Check>
+  Before making external inference calls, create a dedicated model key (prefix `nn_mk_`) in [Model keys and usage](/en/guide/model-keys). Personal API keys (`nn_pat_`) manage compute and account resources and cannot call inference endpoints.
+</Check>
+
+## Try models in the Playground
+
+Switch to **Playground** in the top bar to chat directly with the model — **no model key required** — billed from your USD wallet at the same published rates:
+
+- **Streaming output**: Responses stream token by token and can be stopped mid-generation (tokens already generated may still be billed).
+- **Per-turn usage links**: Each turn links directly to its entry in [Requests](/en/guide/model-keys#review-model-usage-and-requests) so you can verify reservations, refunds, and final charges.
+- **In-memory session**: Playground conversations live in page memory only and reset when you clear the chat, switch models, or refresh. Prior turns count toward input tokens on subsequent messages.
+
+<Note>
+  Your available USD wallet balance must cover the request's maximum pre-authorization before sending. Final charges settle on actual token usage and unused reservation credit is refunded immediately. See [Reservations and settlement](/en/reference/model-api#reservations-and-settlement).
+</Note>
+
+## Understand model pricing
+
+All model rates are displayed in **USD per 1M tokens** and billed against your USD wallet:
+
+| Component | Description |
+| --- | --- |
+| Input tokens | Prompt messages, system instructions, conversation history, and tool definitions. |
+| Output tokens | Generated text and tool-call payloads returned by the model. |
+| Cache hit / cache write | Models supporting prompt caching list separate cache read and cache write rates; cache reads are typically discounted well below standard input rates. |
+| Input-length tiers | Some models apply higher rates when a single request's input exceeds a documented token threshold. |
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Model keys and usage" icon="key-round" href="/en/guide/model-keys">
+    Create model keys with custom expiration and USD spend caps, and inspect per-request token and cost breakdowns.
+  </Card>
+  <Card title="Model inference API" icon="code-2" href="/en/reference/model-api">
+    Full reference for OpenAI Chat Completions, Anthropic Messages, streaming, idempotency keys, and error codes.
+  </Card>
+</Columns>

@@ -38,6 +38,7 @@ If your authenticator is unavailable, choose **Use a recovery code** on the veri
 | Sign-in sessions | **Settings** | Review active sessions and revoke unused devices; signing out ends the current session. |
 | Personal API keys | **Keys → API keys** | Issue least-privilege keys with a chosen lifetime for scripts or CI; the full key is shown once at creation and can be revoked anytime. |
 | Local AI agent keys | **Keys → API keys** | Keys issued via browser short-code authorization appear as `Agent · <client> · <request ID prefix>` with a 7-day lifetime and can be revoked anytime. [See agent setup](/en/guide/agents) |
+| Model keys (`nn_mk_`) | **Model API → Model keys** | Dedicated inference keys for native OpenAI and Anthropic endpoints with optional expiration and USD spend caps; strictly isolated from compute, wallet, and account management APIs. Shown once at creation. [See model keys guide](/en/guide/model-keys) |
 | SSH public keys | **Keys → SSH public keys** | Register OpenSSH public keys (Ed25519 / RSA ≥ 2048-bit / ECDSA) while keeping private keys local; revoking removes the key from running instances. |
 
 ### Categorized API key permissions and details

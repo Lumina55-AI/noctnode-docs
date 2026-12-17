@@ -26,9 +26,10 @@ Paths below are relative to `/api/v1`:
 | Account and preferences | `GET /me` for profile and effective permissions; `PATCH /me` to update editable profile fields and preferences (login email cannot be changed). |
 | SSH public keys | `GET /ssh-keys` list, `POST /ssh-keys` register, `DELETE /ssh-keys/{id}` revoke. |
 | Compute catalog and quotes | `GET /compute/catalog` for available regions, GPU plans, CPU plans, and instance quota; `POST /compute/quote` to validate specs and return a live quote with `quote_revision` and `idempotency_key`. |
+| Model catalog, keys, and usage | `GET /models/catalog` published models and pricing, `POST /models/quote` reservation estimate; `GET/POST/PATCH/DELETE /models/keys` manage model keys and USD caps; `GET /models/requests` cursor-paginated usage history. For external inference endpoints, see [Model inference API](/en/reference/model-api). |
 | Compute instances | `GET /instances` list (`status`, `limit`, `offset`), `POST /instances` create, `GET /instances/{id}` details and SSH credentials, `DELETE /instances/{id}` destroy. |
 | Instance charges and keys | `GET /instances/{id}/charges` segmented prepayments and settlements; `POST /instances/{id}/ssh-keys` install keys, `DELETE /instances/{id}/ssh-keys/{key_id}` remove a key. |
-| Wallet and saved cards | `GET /me/wallet` USD balance, `GET /me/wallet/transactions` ledger, `GET /me/payment-methods` saved Stripe cards. |
+| Wallet and saved cards | `GET /me/wallet` USD balance, `GET /me/wallet/transactions` ledger (filterable by `category=topup\|compute\|model`), `GET /me/payment-methods` saved Stripe cards. |
 | Recharge orders and quotes | `GET /me/recharge-payment-options?amount_usd=50` live channels and quotes; `POST /me/recharge-orders` (Stripe), `POST /me/recharge-orders/native` (WeChat Pay / Alipay); `GET /me/recharge-orders` filtered list, `GET /me/recharge-orders/{id}` details, `POST /me/recharge-orders/{id}/refresh` refresh WeChat/Alipay status. |
 | Personal activity | `GET /me/audit-logs` your own account actions (with source IP and resolved location). |
 | Public announcements and feedback | `GET /announcements` (`locale`, `placement`, `limit`, `offset`) and `GET /news` active announcements; `POST /contact-messages` feedback; `POST /newsletter-subscribers` newsletter signup. |
