@@ -1,0 +1,108 @@
+---
+title: "Template center"
+description: "Browse official and community container templates, read repository READMEs and versions, and deploy directly or switch environments during setup."
+tag: "NEW"
+---
+
+**Template center** brings together all official and community container image templates available on NoctNode. Start by browsing software stacks, reading each repository's README and version list, and launching directly into **Create instance** filtered to compatible plans — or pick hardware first and switch templates in the environment picker modal.
+
+<Note>
+  Accessing **Template center** requires instance management permissions. If **Template center** is missing from the sidebar, verify your signed-in account or [contact support](/en/guide/support).
+</Note>
+
+## Browse the template center
+
+Open **Template center** directly from the top level of the Console sidebar to locate an environment quickly:
+
+- **Search**: Filter by template name, repository, author, or version tag.
+- **Hardware type**: Switch between **All**, **GPU**, and **CPU**.
+- **Source**: Filter by **All sources**, **Official**, or **Community**.
+
+Each template card shows the icon, title, author, short description, and the latest available version tag.
+
+| Source | What it includes | Guidance |
+| --- | --- | --- |
+| **Official** | Maintained in public NoctNode repositories, covering common stacks such as Python, Ubuntu, JupyterLab, Gradio, CUDA, PyTorch, JupyterLab GPU, Hugging Face Transformers, ComfyUI, Ollama, and vLLM. | Ready for development, training, and inference workflows; each README includes minimal runnable examples. |
+| **Community** | Published from third-party public GitHub repositories and approved for listing. | Review the repository README, license, and source repo before running sensitive workloads. |
+
+## Inspect template details and repository README
+
+Select any template card to open its detail workspace. The top bar switches between **README** and **Versions**:
+
+- **README**: Loads the guide directly from the public GitHub repository (`README.md` in English), so you can inspect installed versions, CUDA runtime vs. full toolkit (`nvcc`) availability, model cache directories, and startup commands before deploying. If GitHub is temporarily unreachable or the repo has no README, select **View repository on GitHub**.
+- **Versions**: Lists every published version tag for the template with a one-click **Deploy** button on each row.
+
+The right panel shows version controls and repository metadata:
+
+- **Select version** and **Deploy this version**: Pick a tag and jump straight into **Create instance**.
+- **Repository metadata**: Shows the GitHub **Repository** link, **Source** (Official or Community), and **Type** (GPU or CPU), plus **License** and **Updated** date when returned by GitHub.
+
+## Two ways to pick an image
+
+Start from software in **Template center** or start from hardware in **Create instance** — both flows share the same compatibility and quoting checks.
+
+<Tabs>
+  <Tab title="Start from Template center">
+    1. Open a template in **Template center**, review its **README**, and pick a version.
+    2. Click **Deploy this version** (or **Deploy** next to a specific tag under **Versions**).
+    3. The Console opens **Create instance** with that image preselected and filters the catalog to compatible plans and regions.
+    4. Click **Clear selection** in the top banner at any time to browse all plans again.
+  </Tab>
+  <Tab title="Switch during instance setup">
+    1. Open **Create instance** and pick a GPU or CPU plan in step 1 (**Choose a spec**).
+    2. In step 2 (**Configure instance**), click the **Preinstalled environment** trigger (**Change** / **Select**) to open the **Select environment** modal.
+    3. Search by keyword or filter by **All sources / Official / Community**. Templates labeled **Plan default** indicate the default image for the chosen plan.
+    4. Click a template card:
+       - If only **one** version is compatible with your chosen plan and region, clicking the card selects it immediately and closes the modal.
+       - If **multiple** versions are compatible, the modal transitions to **Select version** where you pick the exact tag (or click **Back to templates**).
+  </Tab>
+</Tabs>
+
+<Warning>
+  Non-default versions may need a first-time image download on the target node, which can add startup time. Templates do not bundle large model weights, and both the container and `/home/work` data disk are permanently deleted when the instance is destroyed — back up important files off the instance beforehand.
+</Warning>
+
+## Example: inspect and deploy a GPU template
+
+<Steps>
+  <Step title="Filter and review the README">
+    Open **Template center**, filter to **GPU** and **Official**, and select a template such as **PyTorch** or **Ollama**. Read the **README** to confirm included packages, whether a full CUDA Toolkit (`nvcc`) is present, and where to store models under `/home/work`.
+  </Step>
+  <Step title="Choose a version and launch">
+    Select the target tag under **Select version** and click **Deploy this version**. The Console opens **Create instance** filtered to GPU plans and regions that satisfy the version's requirements.
+  </Step>
+  <Step title="Configure hardware and verify">
+    Pick an available GPU plan, region, GPU count, and optional extra data disk, verify the hourly rate and SSH sign-in method, and submit. Once the instance is **Running**, run the verification command from the template README.
+  </Step>
+</Steps>
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="Why is Template center missing from my sidebar?">
+    **Template center** requires the same instance permissions as **Create instance**. Verify you are signed in to the right account, or [contact support](/en/guide/support) to request instance access.
+  </Accordion>
+  <Accordion title="Why do fewer plans or regions appear after clicking Deploy this version?">
+    Template versions have specific hardware, driver, memory, or VRAM requirements. Starting from a template filters **Create instance** to compatible plans and regions. Click **Clear selection** or choose another version to see other specs.
+  </Accordion>
+  <Accordion title="Why does clicking a template in Select environment close immediately for some templates?">
+    When a template has only one compatible version for the current plan and region, one click selects it and closes the modal. Multi-version templates transition to **Select version** so you can pick the exact tag.
+  </Accordion>
+  <Accordion title="Can I still deploy if the README fails to load from GitHub?">
+    Yes. README content, license, and update timestamps are fetched directly from public GitHub in your browser. Even if GitHub is temporarily unreachable, version selection and **Deploy this version** continue to work, and you can open the source via **View repository on GitHub**.
+  </Accordion>
+  <Accordion title="What should I verify before using a Community template?">
+    Inspect the linked GitHub repository, README, and license to confirm its packages and behavior match your workload and security requirements. Hardware compatibility is filtered by the platform, while application-level compatibility is up to you to verify.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Choose a compute configuration" icon="cpu" href="/en/guide/environments">
+    Compare CPU and GPU plans, single-node card stock, system disks, and extra data disk expansion.
+  </Card>
+  <Card title="Create and manage instances" icon="server" href="/en/guide/instances">
+    Follow the three-step deploy wizard, status tracking, 2-hour low-balance retention, and settlement.
+  </Card>
+</Columns>
