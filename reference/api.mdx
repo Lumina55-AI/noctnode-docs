@@ -87,6 +87,7 @@ curl --fail-with-body -sS \
 - 用套餐的 `id` 匹配目标区域的 `regions[].gpu[].gpu_plan_id`。报价和创建实例都用这个 ID 填写 `gpu_plan_id`。
   - `available_gpu_count` 是该套餐在这个区域当前单台节点可提供的最大卡数。值为 0 表示售罄。
   - `max_extra_disk_gib_by_gpu_count[count - 1]` 表示选择 `count` 张卡时的扩容上限（GiB）。例如双卡取数组第二项，只有该值至少为 30 时才能加购 30 GiB。
+- 从 `images[]` 选择版本时，检查它的 `targets[]` 中是否有匹配当前 `region_id` 和 `plan_id` 的记录。GPU 套餐用 `gpu_plan_id` 匹配目标的 `plan_id`。确认该记录的 `sold_out` 为 `false`，并核对可选卡数和扩容上限。
 - `instances` 中的 `open` 与 `limit` 展示当前活跃实例数和配额上限。
 - `GET /me/wallet` 返回十进制字符串 `balance_usd`，请用高精度小数比较而非浮点数。
 
@@ -117,6 +118,8 @@ curl --fail-with-body -sS \
   </Tab>
 </Tabs>
 
+如需指定版本，将它的 `image_id` 加入 `quote.json`。省略时使用套餐默认镜像。收到 `422 image_incompatible` 时，请改选兼容版本并重新报价，平台不会自动替换镜像。
+
 调用 `POST /compute/quote`（只校验配置与单价，**不扣费、不锁库存**）：
 
 ```bash
@@ -131,13 +134,11 @@ curl --fail-with-body -sS \
 
 ### 3. 携带报价版本与幂等键创建实例
 
-下面的请求会创建实际计费实例，请先确认报价与预算。如需在创建时安装已登记的 SSH 公钥，可在请求体中加入 `ssh_key_ids`（同时需授予密钥 `ssh_key:manage`）或 `ssh_public_key`；镜像由目录自动绑定。
+下面的请求会创建实际计费实例，请先确认报价与预算。如需在创建时安装已登记的 SSH 公钥，可在请求体中加入 `ssh_key_ids`（同时需授予密钥 `ssh_key:manage`）或 `ssh_public_key`。下例使用报价返回的镜像版本创建实例。
 
 ```bash
 REQUEST_KEY="$(jq -r '.idempotency_key' quote_response.json)"
-QUOTE_REV="$(jq -r '.quote_revision' quote_response.json)"
-
-jq --arg rev "$QUOTE_REV" '. + {quote_revision: $rev}' quote.json > instance.json
+jq --slurpfile quote quote_response.json '. + ($quote[0] | {quote_revision, image_id})' quote.json > instance.json
 
 curl --fail-with-body -sS \
   -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \

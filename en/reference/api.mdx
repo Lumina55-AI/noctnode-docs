@@ -87,6 +87,7 @@ Key fields in the catalog response:
 - Match the plan's `id` to `regions[].gpu[].gpu_plan_id` in the selected region. Send that ID as `gpu_plan_id` when requesting a quote and creating the instance.
   - `available_gpu_count` is the largest number of GPUs a single node can currently provide for this plan. A value of 0 means the plan is sold out in this region.
   - `max_extra_disk_gib_by_gpu_count[count - 1]` is the extra disk limit in GiB for `count` GPUs. For two GPUs, check the second value. Request 30 GiB only if that value is at least 30.
+- To choose an image, find a version in `images[]` whose `targets[]` contains the selected `region_id` and `plan_id`. For a GPU, match the target’s `plan_id` to your `gpu_plan_id`. Check that `sold_out` is false and that the target supports your GPU count and extra disk size.
 - `instances.open` and `instances.limit` report your active instance quota.
 - `GET /me/wallet` returns `balance_usd` as a decimal string — compare using decimal arithmetic rather than floats.
 
@@ -117,6 +118,8 @@ Save one of the payloads below as `quote.json`, replacing the example UUIDs with
   </Tab>
 </Tabs>
 
+To use a specific version, add its `image_id` to `quote.json`. Omit it to use the plan default. If you receive `422 image_incompatible`, select a compatible version and request a new quote. The platform never substitutes another image.
+
 Call `POST /compute/quote` (validates configuration and hourly pricing **without charging or reserving stock**):
 
 ```bash
@@ -131,13 +134,11 @@ Review `product`, `image`, `region`, `cpu_cores` (`cpu_shared: true` indicates s
 
 ### 3. Deploy with quote revision and idempotency key
 
-The request below launches a billable instance — verify pricing and budget first. To install saved SSH keys at launch, include `ssh_key_ids` (requires `ssh_key:manage`) or `ssh_public_key`; the image is selected automatically from the catalog.
+The request below launches a billable instance — verify pricing and budget first. To install saved SSH keys at launch, include `ssh_key_ids` (requires `ssh_key:manage`) or `ssh_public_key`. The example uses the exact image version from the quote.
 
 ```bash
 REQUEST_KEY="$(jq -r '.idempotency_key' quote_response.json)"
-QUOTE_REV="$(jq -r '.quote_revision' quote_response.json)"
-
-jq --arg rev "$QUOTE_REV" '. + {quote_revision: $rev}' quote.json > instance.json
+jq --slurpfile quote quote_response.json '. + ($quote[0] | {quote_revision, image_id})' quote.json > instance.json
 
 curl --fail-with-body -sS \
   -H "Authorization: Bearer ${NOCTNODE_API_KEY}" \

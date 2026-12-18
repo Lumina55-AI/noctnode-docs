@@ -22,7 +22,9 @@ Available regions, CPU tiers, and GPU plans can vary by account access tier or p
 
 ## Preinstalled images and storage
 
-Each CPU plan or GPU plan is bound to a preinstalled environment (such as Ubuntu, Python, PyTorch, TensorFlow, NVIDIA, or Jupyter), so you do not have to pick an image manually. Review the bound image name and version before deploying; you can install extra packages after the instance starts.
+Each CPU or GPU plan has a default image. In **Preinstalled environment**, keep that version or select another compatible version. For example, if your GPU plan defaults to CUDA and lists PyTorch, select PyTorch to start with the framework installed.
+
+If the default is incompatible, select another version before continuing. Hardware may be in stock even if no image fits your configuration. Check another plan or region in that case. The first download can take time. Check the software requirements for your workload, especially for community images.
 
 | Component | Rules and capacity |
 | --- | --- |
@@ -48,8 +50,8 @@ Suppose your job needs two GPUs of the same model and roughly 95 GiB for dataset
   <Step title="Verify single-node capacity for 2 GPUs">
     In **Create instance**, pick the GPU plan, region, and 2 GPUs. Capacity is calculated per node — two free GPUs split across two separate nodes cannot fulfill a 2-GPU instance.
   </Step>
-  <Step title="Review the bound image and add extra disk">
-    With an 80 GiB base data disk, adding **30 GiB extra** gives `/home/work` **110 GiB** total. Confirm the bound image includes your framework and the system disk fits any extra packages.
+  <Step title="Review the selected image and add extra disk">
+    With an 80 GiB base data disk, adding **30 GiB extra** gives `/home/work` **110 GiB** total. Confirm the selected image includes your framework and the system disk fits any extra packages.
   </Step>
   <Step title="Verify the full hourly rate before deploying">
     At \$0.80/GPU/hr and \$0.002/GiB/hr for extra disk, the total hourly rate is `2 × 0.80 + 30 × 0.002 = $1.66/hr`. Keep at least \$1.66 in your USD wallet before launching.
